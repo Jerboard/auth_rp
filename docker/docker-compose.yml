@@ -91,3 +91,12 @@ volumes:
     driver: local
 
 
+networks:
+  mynetwork:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
