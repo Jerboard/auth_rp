@@ -1,0 +1,40 @@
+from aiogram.utils.keyboard import InlineKeyboardBuilder, InlineKeyboardMarkup
+
+from settings import conf
+from db import Plugin, Tariff
+from enums import CB, TariffType
+
+
+# Кнопки подписаться на канал
+def get_subscribe_kb() -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text='Подписаться', url=conf.channel_link)
+    kb.button(text='Я подписан', callback_data=f'{CB.CHECK_SUBSCRIBE.value}')
+    return kb.adjust(1).as_markup()
+
+
+# Кнопки выбор плагина
+def get_select_plugin_kb(plugins: list[Plugin]) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    for plugin in plugins:
+        kb.button(text=plugin.name, callback_data=f'{CB.SELECT_PLUGIN.value}:{plugin.id}')
+    return kb.adjust(1).as_markup()
+
+
+# Кнопки выбора тарифа
+def get_select_tariff_kb(tariffs: list[Tariff]) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    for tariff in tariffs:
+        kb.button(
+            text=f'{tariff.name} {tariff.price} ₽ {tariff.duration} мес.',
+            callback_data=f'{CB.CREATE_PAY_URL.value}:{tariff.id}'
+        )
+
+    return kb.adjust(1).as_markup()
+
+
+# Кнопки со ссылкой на оплату
+def get_pay_url_kb(url: str) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.button(text='Перейти к оплате', url=url)
+    return kb.adjust(1).as_markup()

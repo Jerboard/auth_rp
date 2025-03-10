@@ -1,0 +1,35 @@
+from aiogram.types import Message, CallbackQuery
+from aiogram.fsm.context import FSMContext
+from aiogram.filters.command import Command
+
+from datetime import datetime
+
+import keyboards as kb
+import utils as ut
+from db import User, Plugin, Tariff, get_plugins_with_subscriptions
+from settings import conf, log_error
+from init import dp, bot
+from data import texts_dict
+from enums import CB, MenuCommand
+
+
+# Команда старт
+@dp.message(Command(MenuCommand.SUB.value))
+async def com_sub(msg: Message, state: FSMContext):
+    await state.clear()
+
+    user = await User.get_by_id(msg.from_user.id)
+    
+    plugins = await get_plugins_with_subscriptions(user.plugin_hash)
+    
+    text = "🔹 <b>Ваши доступные плагины:</b>\n\n"
+    
+    for plugin in plugins:
+
+        if plugin.end_sub_time:
+            end_time_str = datetime.strftime(plugin.end_sub_time, conf.datetime_format)
+            text += f"✅ <b>{plugin.name}</b> (Подписка до: {end_time_str})\n"
+        else:
+            text += f"🔸 <b>{plugin.name}</b> (Без подписки)\n"
+    
+    await msg.answer(text=text)

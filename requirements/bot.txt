@@ -1,0 +1,7 @@
+aiogram
+pytz
+apscheduler
+sqlalchemy
+asyncpg
+redis
+uvloop
