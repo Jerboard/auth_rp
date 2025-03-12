@@ -18,6 +18,12 @@ from enums import CB, MenuCommand
 async def com_sub(msg: Message, state: FSMContext):
     await state.clear()
 
+    # проверяем подписку
+    is_sub = await ut.check_subscribe(msg.from_user.id)
+    if not is_sub:
+        await ut.send_subscribe_msg(msg.from_user.id)
+        return
+
     user = await User.get_by_id(msg.from_user.id)
     
     plugins = await get_plugins_with_subscriptions(user.plugin_hash)

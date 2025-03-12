@@ -13,10 +13,11 @@ logger = logging.getLogger(__name__)
 
 
 class ProdamusPayment:
-    def __init__(self, prodamus_url: str, prodamus_secret_key: str, prodamus_success_url: str, tariff):
+    def __init__(self, prodamus_url: str, prodamus_secret_key: str, prodamus_success_url: str, return_url: str, tariff):
         self.prodamus_url = prodamus_url
         self.secret_key = prodamus_secret_key
         self.prodamus_success_url = prodamus_success_url
+        self.return_url = return_url
         self.tariff = tariff
 
     # обновлённая сигнатура
@@ -52,7 +53,7 @@ class ProdamusPayment:
             'order_id': order_id,
             'customer_extra': "Текст, который отобразится в поле 'Дополнительные данные'",
             'do': 'pay',
-            "urlReturn": "https://demo.payform.ru/demo-return",
+            "urlReturn": ,
             "urlSuccess": self.prodamus_success_url + success_payload,
             # "urlNotification": conf.prodamus_notice_url,
             # "urlNotification": notice_url,

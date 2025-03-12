@@ -16,6 +16,12 @@ from enums import CB, MenuCommand
 async def com_pay(msg: Message, state: FSMContext):
     await state.clear()
 
+    # проверяем подписку
+    is_sub = await ut.check_subscribe(msg.from_user.id)
+    if not is_sub:
+        await ut.send_subscribe_msg(msg.from_user.id)
+        return
+
     plugins = await Plugin.get_all()
 
     if len(plugins) == 0:

@@ -2,6 +2,8 @@ from aiogram.types import Message, CallbackQuery, InputMediaPhoto, ReplyKeyboard
 from aiogram.fsm.context import FSMContext
 from aiogram.filters.command import CommandStart
 
+import asyncio
+
 import keyboards as kb
 import utils as ut
 from db import User
@@ -36,6 +38,11 @@ async def check_subscribe(cb: CallbackQuery, state: FSMContext):
     is_sub = await ut.check_subscribe(cb.from_user.id)
 
     if is_sub:
+        # удаляем сообщение
+        await cb.message.answer('Видим вашу подписку, сейчас отправим инструкцию...')
+        # ждём 5 секунд
+        await asyncio.sleep(5)
+
         await ut.sent_main_msg(cb.from_user.id)
 
     else:
