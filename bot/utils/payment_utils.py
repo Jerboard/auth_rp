@@ -53,7 +53,7 @@ class ProdamusPayment:
             'order_id': order_id,
             'customer_extra': "Текст, который отобразится в поле 'Дополнительные данные'",
             'do': 'pay',
-            "urlReturn": ,
+            "urlReturn": self.return_url,
             "urlSuccess": self.prodamus_success_url + success_payload,
             # "urlNotification": conf.prodamus_notice_url,
             # "urlNotification": notice_url,

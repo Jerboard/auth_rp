@@ -1,0 +1,23 @@
+name: Recode update
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+
+    steps:
+    - name: Deploy via SSH
+      uses: appleboy/ssh-action@v0.1.5
+      with:
+        host: 195.133.73.38
+        username: root
+        key: ${{ secrets.SSH_KEY }}
+        script: |
+          cd /home/recode-plugins/docker
+          git pull origin main
+          docker-compose down
+          docker-compose up -d
