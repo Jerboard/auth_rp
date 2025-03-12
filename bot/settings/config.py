@@ -19,7 +19,7 @@ class Config:
         # token = os.getenv("TOKEN")
         # channel_id = int(os.getenv('CHANNEL_ID'))
         # channel_link = os.getenv('CHANNEL_LINK')
-        prodamus_success_url = os.getenv('SUCCESS_URL')
+        prodamus_success_url = os.getenv('PRODAMUS_SUCCESS_URL')
 
     db_host = os.getenv('DB_HOST')
     db_port = os.getenv('DB_PORT')
