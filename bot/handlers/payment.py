@@ -49,6 +49,7 @@ async def create_pay_url(cb: CallbackQuery, state: FSMContext):
         prodamus_url=conf.prodamus_url,
         prodamus_secret_key=conf.prodamus_secret_key,
         prodamus_success_url=conf.prodamus_success_url,
+        return_url=conf.return_url,
         tariff=tariff
     )
     url = Prodamus.create_payment_link(user_id=cb.from_user.id)

@@ -26,6 +26,11 @@ class Key(str, Enum):
     END_SUB = 'end_sub'
 
 
+# Ключи планировщика
+class SchedulerId(str, Enum):
+    CHECK_SUB = 'check_sub'
+
+
 # Ключи к напоминаниям о конце подписки
 class NoticeKey(str, Enum):
     DAYS_5 = 'days_5'

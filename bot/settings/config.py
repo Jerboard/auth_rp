@@ -34,7 +34,7 @@ class Config:
     tz = ZoneInfo('Europe/Moscow')
 
     prodamus_url = os.getenv('PRODAMUS_URL')
-    # success_url = os.getenv('SUCCESS_URL')
+    return_url = os.getenv('RETURN_URL')
     # prodamus_shop_id = int(os.getenv('PRODAMUS_SHOP_ID'))
     prodamus_secret_key = os.getenv('PRODAMUS_KEY')
 

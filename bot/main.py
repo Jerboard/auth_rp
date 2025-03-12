@@ -8,18 +8,19 @@ from handlers import dp
 from init import set_main_menu, bot
 from settings import conf, log_error
 from db.base import init_models
+from utils.scheduler_utils import start_schedulers, shutdown_schedulers
 
 
 async def main() -> None:
     await init_models()
     await set_main_menu()
-    # if not conf.debug:
-    #     await scheduler_start()
-    # else:
-    #     pass
-    #     await scheduler_start()
+    if not conf.debug:
+        await start_schedulers()
+    else:
+        pass
+        await start_schedulers()
     await dp.start_polling(bot)
-    # await scheduler_stop()
+    await shutdown_schedulers()
     await bot.session.close()
 
 

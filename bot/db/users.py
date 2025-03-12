@@ -80,3 +80,14 @@ class User(Base):
 
         return result.first()
 
+    @classmethod
+    async def get_for_check_sub(cls) -> t.Optional[t.Self]:
+        """Последнего проверенного пользователя"""
+
+        query = sa.select(cls).order_by(sa.desc(cls.last_check_time))
+
+        async with begin_connection() as conn:
+            result = await conn.execute(query)
+
+        return result.first()
+

@@ -46,6 +46,7 @@ def send_notice_tg(user_id: int, text_key: str, tariff_id: int) -> None:
                 prodamus_url=PRODAMUS_URL,
                 prodamus_secret_key=PRODAMUS_KEY,
                 prodamus_success_url=PRODAMUS_SUCCESS_URL,
+                return_url=RETURN_URL,
                 tariff=tariff
             )
 
