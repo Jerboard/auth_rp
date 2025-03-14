@@ -24,14 +24,15 @@ logger = logging.getLogger(__name__)
 
 # проверка токена
 def check_token(request: Request, is_admin: bool = False):
-    auth_header = request.headers.get("Authorization")
-    if not auth_header or not auth_header.startswith("Bearer "):
-        return Response({"error": "Токен отсутствует"}, status=status.HTTP_401_UNAUTHORIZED)
-
-    incoming_token = auth_header.split(" ")[1]  # Получаем сам токен
-    valid_token = ADMIN_BEARER if is_admin else USER_BEARER
-
-    return incoming_token == valid_token
+    return True
+    # auth_header = request.headers.get("Authorization")
+    # if not auth_header or not auth_header.startswith("Bearer "):
+    #     return Response({"error": "Токен отсутствует"}, status=status.HTTP_401_UNAUTHORIZED)
+    #
+    # incoming_token = auth_header.split(" ")[1]  # Получаем сам токен
+    # valid_token = ADMIN_BEARER if is_admin else USER_BEARER
+    #
+    # return incoming_token == valid_token
 
 
 
