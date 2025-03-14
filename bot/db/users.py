@@ -16,12 +16,12 @@ class User(Base):
     first_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
     last_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
     last_check_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
-    end_sub_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
+    # end_sub_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
     full_name: Mapped[str] = mapped_column(sa.String)
     username: Mapped[str] = mapped_column(sa.String, nullable=True)
     is_sub: Mapped[bool] = mapped_column(sa.Boolean, default=False)
-    plugin_hash: Mapped[str] = mapped_column(sa.String(), nullable=True)
-    status: Mapped[str] = mapped_column(sa.String(), default=UserStatus.NEW.value)
+    plugin_hash: Mapped[str] = mapped_column(sa.String(), unique=True, nullable=True)
+    # status: Mapped[str] = mapped_column(sa.String(), default=UserStatus.NEW.value)
 
     @classmethod
     async def add(cls, user_id: int, full_name: str, username: str) -> None:
@@ -84,8 +84,7 @@ class User(Base):
     async def get_for_check_sub(cls) -> t.Optional[t.Self]:
         """Последнего проверенного пользователя"""
 
-        query = sa.select(cls).order_by(sa.desc(cls.last_check_time))
-
+        query = sa.select(cls).where(cls.last_check_time.is_not(None)).order_by(sa.desc(cls.last_check_time))
         async with begin_connection() as conn:
             result = await conn.execute(query)
 

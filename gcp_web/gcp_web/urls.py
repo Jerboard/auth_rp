@@ -3,11 +3,11 @@ from django.urls import path, include
 from django.conf.urls.static import static
 
 from . import settings
-from payment.views import payment
+from payment.views import PaymentView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("payment/", payment, name="payment"),
+    path("payment/", PaymentView.as_view(), name="payment"),
     path("api/v1/", include('api_1.urls')),
 
 ]

@@ -2,27 +2,37 @@ from django.db import models
 from datetime import datetime
 
 import typing as t
+import random
 
 from enums import UserStatus
 
 
 class User(models.Model):
-    choices_status = (
-        (UserStatus.NEW.value, 'Новый'),
-        (UserStatus.SUBSCRIBER.value, 'Подписан'),
-        (UserStatus.UNSUBSCRIBED.value, 'Кончилась подписка'),
-    )
+
+    class AnonymousUser:
+        user_id = random.randint(100000000000000000, 999999999999999999)
+        full_name = 'not_tg'
+        username = 'not_tg'
+
+
+    # choices_status = (
+    #     (UserStatus.NEW.value, 'Новый'),
+    #     (UserStatus.SUBSCRIBER.value, 'Подписан'),
+    #     (UserStatus.UNSUBSCRIBED.value, 'Кончилась подписка'),
+    # )
 
     user_id = models.BigIntegerField(primary_key=True, verbose_name="ID пользователя")
     first_visit = models.DateTimeField(auto_now_add=True, verbose_name="Первый визит")
-    last_visit = models.DateTimeField(auto_now_add=True, verbose_name="Последний визит")
+    last_visit = models.DateTimeField(auto_now=True, verbose_name="Последний визит")
     # end_sub_time = models.DateTimeField(null=True, verbose_name="Конец подписки")
     last_check_time = models.DateTimeField(null=True, blank=True, verbose_name="Время последней проверки")
     full_name = models.CharField(max_length=255, verbose_name="Полное имя")
     username = models.CharField(max_length=255, null=True, blank=True, verbose_name="Имя пользователя")
     is_sub = models.BooleanField(default=False, verbose_name="Подписка активна")
     plugin_hash = models.CharField(max_length=255, null=True, blank=True, verbose_name="Хеш плагина")
-    status = models.CharField(max_length=255, null=True, blank=True, choices=choices_status, verbose_name="Статус")
+    # status = models.CharField(max_length=255, null=True, blank=True, choices=choices_status, verbose_name="Статус")
+
+    objects: models.Manager = models.Manager()
 
     class Meta:
         db_table = "users"  # 👈 Используем существующую таблицу
@@ -41,14 +51,28 @@ class User(models.Model):
     def get_by_hash(cls, user_hash: str) -> t.Optional[t.Self]:
         return cls.objects.filter(plugin_hash=user_hash).first()
 
+    @classmethod
+    def add_user(cls, user_hash: str) -> None:
+        user = cls.AnonymousUser()
+        cls.objects.create(
+            user_id=user.user_id,
+            full_name=user.full_name,
+            username=user.username,
+            plugin_hash=user_hash,
+        )
+
 
 class Plugin(models.Model):
     id = models.BigAutoField(primary_key=True, verbose_name="ID плагина")
+    internal_id = models.CharField(max_length=255, unique=True, verbose_name="Внешний ID")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     name = models.CharField(max_length=255, verbose_name="Название")
     description = models.TextField(null=True, blank=True, verbose_name="Описание")
+    base_settings = models.TextField(null=True, blank=True, verbose_name="Базовые настройки")
     is_active = models.BooleanField(default=True, verbose_name="Активен")
+
+    objects: models.Manager = models.Manager()
 
     class Meta:
         db_table = "plugins"
@@ -58,6 +82,10 @@ class Plugin(models.Model):
 
     def __str__(self):
         return self.name
+
+    @classmethod
+    def get_by_internal_id(cls, internal_id: str) -> t.Optional[t.Self]:
+        return cls.objects.filter(internal_id=internal_id).first()
 
 
 class Tariff(models.Model):
@@ -71,6 +99,8 @@ class Tariff(models.Model):
     is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
     is_active = models.BooleanField(default=True, verbose_name="Активен")
 
+    objects: models.Manager = models.Manager()
+
     class Meta:
         db_table = "tariffs"
         managed = False
@@ -83,6 +113,10 @@ class Tariff(models.Model):
     @classmethod
     def get_by_id(cls, tariff_id: int) -> t.Optional[t.Self]:
         return cls.objects.filter(id=tariff_id).first()
+
+    @classmethod
+    def get_tariff_with_plugin(cls, tariff_id: int) -> t.Optional[t.Self]:
+        return cls.objects.select_related("plugin").filter(id=tariff_id).first()
 
 
 # платежи
@@ -120,7 +154,8 @@ class Subscription(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     user_hash = models.CharField(max_length=255, verbose_name="Пользователь")
-    plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
+    # plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
+    plugin_internal_id = models.CharField(max_length=255, verbose_name="Плагин")
     end_sub_time = models.DateTimeField(verbose_name="Конец подписки")
 
     objects: models.Manager = models.Manager()
@@ -132,15 +167,52 @@ class Subscription(models.Model):
         verbose_name_plural = "Подписки"
 
     def __str__(self):
-        return f"{self.user_hash} {self.plugin}"
+        return f"{self.user_hash} {self.plugin_internal_id}"
 
     @classmethod
     def get_sub(cls, user_hash: str, plugin_id: int) -> t.Optional[t.Self]:
-        result = Subscription.objects.filter(user_hash=user_hash, plugin_id=plugin_id).first()
+        result = cls.objects.filter(user_hash=user_hash, plugin_id=plugin_id).first()
+        return result if result else None
+
+    @classmethod
+    def get_sub_internal(cls, user_hash: str, plugin_internal_id: int) -> t.Optional[t.Self]:
+        result = cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
         return result if result else None
 
     @classmethod
     def get_sub_by_id(cls, sub_id: int) -> t.Optional[t.Self]:
-        result = Subscription.objects.filter(id=sub_id).first()
+        result = cls.objects.filter(id=sub_id).first()
         return result if result else None
 
+    # создаёт запись, если не существует или обновляет срок подписки
+    @classmethod
+    def add_sub_api(cls, user_hash: str, plugin_internal_id: str, end_sub_time: datetime) -> None:
+        result = cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
+        if result:
+            result.end_sub_time = end_sub_time
+            result.save()
+
+        else:
+            cls.objects.create(
+                user_hash=user_hash,
+                plugin_internal_id=plugin_internal_id,
+                end_sub_time=end_sub_time,
+            )
+
+
+class ErrorJournal(models.Model):
+    id = models.AutoField(primary_key=True, verbose_name="ID")
+    created_at = models.DateTimeField( verbose_name="Дата создания")
+    user_id = models.BigIntegerField(verbose_name="ID пользователя")
+    traceback = models.TextField(verbose_name="Traceback ошибки")
+    message = models.TextField(verbose_name="Сообщение об ошибке")
+    comment = models.CharField(max_length=255, blank=True, null=True, verbose_name="Комментарий")
+
+    class Meta:
+        db_table = "error_journal"
+        verbose_name = "Журнал ошибок"
+        verbose_name_plural = "Журнал ошибок"
+        managed = False
+
+    def __str__(self):
+        return f"Ошибка (User: {self.user_id}) (Error: {self.message})"

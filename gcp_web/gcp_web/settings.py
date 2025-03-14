@@ -11,6 +11,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 
+USER_BEARER = os.getenv('USER_BEARER')
+ADMIN_BEARER = os.getenv('ADMIN_BEARER')
+
 DEBUG = os.getenv('DEBUG')
 
 REDIS_HOST = os.getenv('REDIS_HOST')
@@ -34,7 +37,6 @@ else:
     PRODAMUS_SUCCESS_URL = os.getenv('PRODAMUS_SUCCESS_URL')
 
 
-
 # Application definition
 INSTALLED_APPS = [
     'unfold',
@@ -44,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
     'payment',
     'api_1',
 ]
@@ -144,6 +147,7 @@ USE_I18N = True
 USE_TZ = True
 
 DATETIME_FORMAT = '%H:%M %d.%m.%Y'
+DATETIME_FORMAT_ISO = '"%Y-%m-%dT%H:%M:%SZ"'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

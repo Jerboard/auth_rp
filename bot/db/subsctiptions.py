@@ -12,7 +12,7 @@ class Subscription(Base):
     created_at: Mapped[datetime] = mapped_column(sa.DateTime)
     updated_at: Mapped[datetime] = mapped_column(sa.DateTime)
     user_hash: Mapped[str] = mapped_column(sa.String(255))
-    plugin_id: Mapped[int] = mapped_column(sa.Integer)
+    plugin_internal_id: Mapped[str] = mapped_column(sa.String(255))
     end_sub_time: Mapped[datetime] = mapped_column(sa.DateTime)
 
     def __repr__(self):

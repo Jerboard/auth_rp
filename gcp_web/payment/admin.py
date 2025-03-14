@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 
-from .models import User, Tariff, Plugin
+from .models import User, Tariff, Plugin, Payment, ErrorJournal
 
 
 # ✅ Регистрация в админке
@@ -36,3 +36,29 @@ class PluginAdmin(ModelAdmin):
     search_fields = ("name",)
     ordering = ("-created_at",)
     inlines = [TariffInline]  # 👈 Встраиваем тарифы в плагины
+
+
+@admin.register(Payment)
+class PaymentAdmin(ModelAdmin):
+    list_display = ("user", "plugin", "tariff", "is_corporate", "price")
+    list_filter = ("is_corporate",)
+    search_fields = ("user",)
+    ordering = ("-created_at",)
+
+
+@admin.register(ErrorJournal)
+class ErrorJournalAdmin(admin.ModelAdmin):
+    list_display = ("id", "created_at", "user_id", "message", "comment")
+    search_fields = ("user_id", "message", "traceback")
+    list_filter = ("created_at",)
+    ordering = ("-created_at",)
+    readonly_fields = ("created_at", "user_id", "traceback", "message")
+
+    fieldsets = (
+        ("Основная информация", {
+            "fields": ("created_at", "user_id", "message", "traceback"),
+        }),
+        ("Дополнительно", {
+            "fields": ("comment",),
+        }),
+    )

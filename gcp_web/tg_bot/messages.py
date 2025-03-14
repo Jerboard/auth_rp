@@ -4,7 +4,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 from datetime import datetime
 from django.utils.timezone import localtime, make_aware
 
-from gcp_web.settings import PRODAMUS_URL, PRODAMUS_KEY, PRODAMUS_SUCCESS_URL, DATETIME_FORMAT, MOSCOW_TZ
+from gcp_web.settings import PRODAMUS_URL, PRODAMUS_KEY, PRODAMUS_SUCCESS_URL, DATETIME_FORMAT, MOSCOW_TZ, RETURN_URL
 from payment.models import Tariff
 from .init import bot
 from .text import texts_dict

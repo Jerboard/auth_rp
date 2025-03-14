@@ -1,3 +1,78 @@
-from django.test import TestCase
+import requests
 
-# Create your tests here.
+from gcp_web.settings import USER_BEARER, ADMIN_BEARER
+
+BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
+
+
+# 1️⃣ Тест для получения настроек плагина (GET-запрос)
+def test_get_setting():
+    params = {"internal_id": '2f', "user_hash": "f577gffe3dd"}
+    headers = {"Authorization": f"Bearer {USER_BEARER}"}
+    response = requests.get(f"{BASE_URL}get-setting/", params=params, headers=headers)
+
+    assert response.status_code == 200, f"Ошибка: {response.text}"
+    print("✅ test_get_setting: OK", response.json())
+
+
+# 2️⃣ Тест для создания нового плагина (POST-запрос)
+def test_new_plugin():
+    headers = {"Authorization": f"Bearer {ADMIN_BEARER}"}
+
+    data = {
+        "internal_id": '2f',
+        "name": "My Plugin 2",
+        "description": "Some plugin 2 description",
+        "is_active": True,
+        "base_settings": {"foo2": "bar2"}
+    }
+    response = requests.post(f"{BASE_URL}new-plugin/", json=data, headers=headers)
+
+    assert response.status_code == 201, f"Ошибка: {response.text}"
+    print("✅ test_new_plugin: OK", response.json())
+
+
+# 3️⃣ Тест для обновления плагина (POST-запрос)
+def test_update_plugin():
+    headers = {"Authorization": f"Bearer {USER_BEARER}"}
+
+    data = {
+        "internal_id": '1f',
+        "user_hash": "f577gffe3dd",
+        "settings": {"foo": "updated_value", "foo1": "updated_value1"}
+    }
+    response = requests.post(f"{BASE_URL}update-plugin/", json=data, headers=headers)
+
+    assert response.status_code == 200, f"Ошибка: {response.text}"
+    print("✅ test_update_plugin: OK", response.json())
+
+
+# 4️⃣ Тест для добавления пользователя с подписками (POST-запрос)
+def test_add_user():
+    headers = {"Authorization": f"Bearer {ADMIN_BEARER}"}
+
+    data = {
+        "user_hash": "f577gffe3dd",
+        "plugins": [
+            {
+                "internal_id": '1f',
+                "end_date": "2025-04-10T14:30:00Z"
+            },
+            {
+                "internal_id": '2f',
+                "end_date": "2025-04-10T14:30:00Z"
+            },
+        ]
+    }
+    response = requests.post(f"{BASE_URL}add-user/", json=data, headers=headers)
+
+    assert response.status_code == 201, f"Ошибка: {response.text}"
+    print("✅ test_add_user: OK", response.json())
+
+
+# ✅ Запускаем тесты вручную
+if __name__ == "__main__":
+    test_get_setting()
+    test_new_plugin()
+    test_update_plugin()
+    test_add_user()
