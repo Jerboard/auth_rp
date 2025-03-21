@@ -39,11 +39,11 @@ async def check_subscribe(cb: CallbackQuery, state: FSMContext):
 
     if is_sub:
         # удаляем сообщение
-        await cb.message.answer('Видим вашу подписку, сейчас отправим инструкцию...')
+        await cb.message.edit_text('Видим вашу подписку, сейчас отправим инструкцию...')
         # ждём 5 секунд
         await asyncio.sleep(5)
 
-        await ut.sent_main_msg(cb.from_user.id)
+        await ut.sent_main_msg(cb.from_user.id, msg_id=cb.message.message_id)
 
     else:
         await cb.answer(texts_dict.get('check_subscribe'), show_alert=True)

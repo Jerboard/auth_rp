@@ -18,7 +18,7 @@ async def main() -> None:
         await start_schedulers()
     else:
         pass
-        await start_schedulers()
+        # await start_schedulers()
     await dp.start_polling(bot)
     await shutdown_schedulers()
     await bot.session.close()

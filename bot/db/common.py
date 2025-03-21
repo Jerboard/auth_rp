@@ -33,7 +33,7 @@ async def get_plugins_with_subscriptions(user_hash: str) -> tuple[PluginSubRow]:
         .outerjoin(
             sub_alias,
             sa.and_(
-                sub_alias.plugin_id == Plugin.id,
+                sub_alias.plugin_internal_id == Plugin.internal_id,
                 sub_alias.user_hash == user_hash
             )
         )

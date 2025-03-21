@@ -14,7 +14,7 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 USER_BEARER = os.getenv('USER_BEARER')
 ADMIN_BEARER = os.getenv('ADMIN_BEARER')
 
-DEBUG = os.getenv('DEBUG')
+DEBUG = bool(int(os.getenv('DEBUG')))
 
 REDIS_HOST = os.getenv('REDIS_HOST')
 REDIS_PORT = os.getenv('REDIS_PORT')

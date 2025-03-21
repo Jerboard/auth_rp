@@ -17,7 +17,7 @@ async def send_subscribe_msg(user_id: int) -> None:
 
 
 # основное меню
-async def sent_main_msg(user_id: int) -> None:
+async def sent_main_msg(user_id: int, msg_id: int = None) -> None:
     user = await User.get_by_id(user_id)
     # проверяем быль ли присвоен хеш
     if not user.plugin_hash:
@@ -29,12 +29,21 @@ async def sent_main_msg(user_id: int) -> None:
 
     text: str = texts_dict.get('sent_main_msg')
 
-    await bot.send_message(
-        chat_id=user_id,
-        text=text.format(
-            plugin_hash=plugin_hash
+    if msg_id:
+        await bot.edit_message_text(
+            chat_id=user_id,
+            message_id=msg_id,
+            text=text.format(
+                plugin_hash=plugin_hash
+            )
         )
-    )
+    else:
+        await bot.send_message(
+            chat_id=user_id,
+            text=text.format(
+                plugin_hash=plugin_hash
+            )
+        )
 
 
 # выбор тарифа

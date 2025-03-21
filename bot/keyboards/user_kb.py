@@ -26,7 +26,7 @@ def get_select_tariff_kb(tariffs: list[Tariff]) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
     for tariff in tariffs:
         kb.button(
-            text=f'{tariff.name} {tariff.price} ₽ {tariff.duration} мес.',
+            text=f'{tariff.name} {round(tariff.price)} руб. {tariff.duration} мес.',
             callback_data=f'{CB.CREATE_PAY_URL.value}:{tariff.id}'
         )
 
