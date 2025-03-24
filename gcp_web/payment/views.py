@@ -69,12 +69,18 @@ class PaymentView(APIView):
                     end_sub_time=end_subscribe_time
                 )
 
-            # ✅ Ставим напоминания
+            # ✅ Ставим напоминания и таймер отмены подписки
             ut.create_notifications(user_id=user.user_id, tariff_id=tariff.id, end_date=end_subscribe_time)
             ut.scheduler_end_subscribe(subscribe_id=subscription.id, end_date=end_subscribe_time)
 
             # ✅ Отправляем сообщение пользователю
-            send_success_payment_tg(chat_id=user.user_id, end_time=end_subscribe_time)
+            # send_success_payment_tg(chat_id=user.user_id, end_time=end_subscribe_time)
+            send_success_payment_tg(
+                user=user,
+                tariff=tariff,
+                duration=tariff.duration,
+                end_time=end_subscribe_time
+            )
 
             return Response({"status": "success"}, status=status.HTTP_200_OK)
 

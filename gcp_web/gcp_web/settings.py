@@ -30,12 +30,14 @@ if DEBUG:
     ALLOWED_HOSTS = ['*']
     BOT_TOKEN = os.getenv('TEST_TOKEN')
     PRODAMUS_SUCCESS_URL = os.getenv('PRODAMUS_SUCCESS_URL_TEST')
+    OWNER_ID = int(os.getenv('DEV_ID'))
 
 else:
-    ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'nginx']
+    # ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'nginx', '195.133.73.38']
+    ALLOWED_HOSTS = ['195.133.73.38']
     BOT_TOKEN = os.getenv('TOKEN')
     PRODAMUS_SUCCESS_URL = os.getenv('PRODAMUS_SUCCESS_URL')
-
+    OWNER_ID = int(os.getenv('OWNER_ID'))
 
 # Application definition
 INSTALLED_APPS = [

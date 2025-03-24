@@ -4,8 +4,8 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 from datetime import datetime
 from django.utils.timezone import localtime, make_aware
 
-from gcp_web.settings import PRODAMUS_URL, PRODAMUS_KEY, PRODAMUS_SUCCESS_URL, DATETIME_FORMAT, MOSCOW_TZ, RETURN_URL
-from payment.models import Tariff
+from gcp_web import settings
+from payment.models import Tariff, User
 from .init import bot
 from .text import texts_dict
 from .payment_utils import ProdamusPayment
@@ -14,22 +14,32 @@ from .payment_utils import ProdamusPayment
 logger = logging.getLogger(__name__)
 
 
-def send_success_payment_tg(chat_id: int, end_time: datetime) -> None:
-    logger.warning('send_success_payment_tg')
+# def send_success_payment_tg(chat_id: int, end_time: datetime) -> None:
+def send_success_payment_tg(user: User, tariff: Tariff, duration: int, end_time: datetime) -> None:
+    # сообщение пользователю
+    logger.info('send_success_payment_tg')
     try:
         # ✅ Делаем дату "осведомлённой" (если она наивная)
         if end_time.tzinfo is None:
             end_time = make_aware(end_time)
 
-        msc_end_time = localtime(end_time, MOSCOW_TZ)
+        msc_end_time = localtime(end_time, settings.MOSCOW_TZ)
 
         text = texts_dict.get('send_success_payment_tg')
-
         text = text.format(
-            end_time=msc_end_time.strftime(DATETIME_FORMAT)
+            end_time=msc_end_time.strftime(settings.DATETIME_FORMAT)
         )
 
-        bot.send_message(chat_id=chat_id, text=text)
+        bot.send_message(chat_id=user.user_id, text=text)
+
+        # сообщение владельцу
+
+        text = (
+            f'<b>Новая оплата</b>\n'
+            f'<b>Пользователь:</b> {user.full_name}\n'
+            f'<b>Тариф:</b> {tariff.name} на {duration} мес.\n'
+        )
+        bot.send_message(chat_id=settings.OWNER_ID, text=text)
 
     except Exception as e:
         logger.warning(e)
@@ -43,10 +53,10 @@ def send_notice_tg(user_id: int, text_key: str, tariff_id: int) -> None:
 
         if tariff:
             Prodamus = ProdamusPayment(
-                prodamus_url=PRODAMUS_URL,
-                prodamus_secret_key=PRODAMUS_KEY,
-                prodamus_success_url=PRODAMUS_SUCCESS_URL,
-                return_url=RETURN_URL,
+                prodamus_url=settings.PRODAMUS_URL,
+                prodamus_secret_key=settings.PRODAMUS_KEY,
+                prodamus_success_url=settings.PRODAMUS_SUCCESS_URL,
+                return_url=settings.RETURN_URL,
                 tariff=tariff
             )
 

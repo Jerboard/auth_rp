@@ -36,5 +36,6 @@ texts_dict: dict = {
     'sent_select_tariff_msg': 'Выберите тариф',
     'create_pay_url': 'Перейти к оплате',
     'free_msg_hnd': 'Если у вас есть вопросы обратитесь к @NiktarioN',
+    'check_user_sub': '❗ Вы отписались от канала. Все функции плагинов аннулированы',
 
 }

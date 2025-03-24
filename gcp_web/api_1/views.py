@@ -51,6 +51,8 @@ class GetSettingView(APIView):
             user = User.get_by_hash(user_hash=user_hash)
             if not user:
                 return Response({'error': 'user not found'}, status=status.HTTP_400_BAD_REQUEST)
+            if not user.is_sub:
+                return Response({'error': 'access is closed'}, status=status.HTTP_400_BAD_REQUEST)
 
             # подтягиваем данные
             settings_data = PluginSettings.get_plugin_settings(internal_id=internal_id, user_hash=user_hash)
@@ -104,7 +106,6 @@ class UpdatePluginView(APIView):
             plugin = Plugin.get_by_internal_id(plugin_data['internal_id'])
             if not plugin:
                 return Response({'error': 'plugin not found'}, status=status.HTTP_400_BAD_REQUEST)
-
 
             PluginSettings.update_plugin_settings(
                 internal_id=plugin_data['internal_id'],

@@ -1,8 +1,9 @@
 from apscheduler.triggers.interval import IntervalTrigger
 
-from init import scheduler
+from init import scheduler, bot
 from settings import log_error
 from db import User
+from data import texts_dict
 from .channel_utils import check_subscribe
 from enums import SchedulerId
 
@@ -28,6 +29,16 @@ async def shutdown_schedulers():
 # проверка подписки
 async def check_user_sub():
     user = await User.get_for_check_sub()
+    # если нет пользователей, ничего не делаем
+    if not user:
+        return
 
-    if user:
-        await check_subscribe(user_id=user.user_id)
+    # проверка
+    is_sub = await check_subscribe(user_id=user.user_id)
+
+    # если отписался отправляем сообщение
+    if not is_sub:
+        try:
+            await bot.send_message(chat_id=user.user_id, text=texts_dict.get('check_user_sub'))
+        except Exception as e:
+            log_error(e)
