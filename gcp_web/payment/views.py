@@ -24,24 +24,24 @@ class PaymentView(APIView):
         data = serializer.validated_data
         user_id = data["user"]
         tariff_id = data["tariff"]
-        payform_status = data["_payform_status"]
-        payform_order_id = data["_payform_order_id"]
+        duration = data["duration"]
+        order_id = data["order"]
 
-        if payform_status != "success":
-            return Response({"status": "error", "message": "Invalid request"}, status=status.HTTP_400_BAD_REQUEST)
+        # if payform_status != "success":
+        #     return Response({"status": "error", "message": "Invalid request"}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             user = User.get_by_id(user_id)
             tariff = Tariff.get_tariff_with_plugin(tariff_id)
 
             # ✅ Создаём запись о платеже
-            Payment.objects.create(
-                id=payform_order_id,
+            new_payment = Payment.objects.create(
+                id=order_id,
                 user=user,
                 tariff=tariff,
                 plugin=tariff.plugin,
                 price=tariff.price,
-                duration=tariff.duration,
+                duration=duration,
                 is_corporate=tariff.is_corporate,
             )
 
@@ -56,7 +56,7 @@ class PaymentView(APIView):
             if subscription and subscription.end_sub_time > end_subscribe_time:
                 end_subscribe_time = subscription.end_sub_time
 
-            end_subscribe_time += timedelta(days=tariff.duration * PERIOD_LEN)
+            end_subscribe_time += timedelta(days=duration * PERIOD_LEN)
 
             # ✅ Обновляем или создаём подписку
             if subscription:
@@ -70,7 +70,7 @@ class PaymentView(APIView):
                 )
 
             # ✅ Ставим напоминания и таймер отмены подписки
-            ut.create_notifications(user_id=user.user_id, tariff_id=tariff.id, end_date=end_subscribe_time)
+            ut.create_notifications(user_id=user.user_id, payment_id=new_payment.id, end_date=end_subscribe_time)
             ut.scheduler_end_subscribe(subscribe_id=subscription.id, end_date=end_subscribe_time)
 
             # ✅ Отправляем сообщение пользователю
@@ -78,12 +78,13 @@ class PaymentView(APIView):
             send_success_payment_tg(
                 user=user,
                 tariff=tariff,
-                duration=tariff.duration,
+                duration=duration,
                 end_time=end_subscribe_time
             )
 
             return Response({"status": "success"}, status=status.HTTP_200_OK)
 
         except Exception as e:
-            logger.warning(f"Ошибка обработки платежа: {e}")
+            logger.warning(f"Ошибка обработки платежа:\n {e}", exc_info=True)
+            # logger.warning(f"Ошибка обработки платежа with_traceback:\n {e.with_traceback()}")
             return Response({"status": "error", "message": "Ошибка обработки"}, status=status.HTTP_400_BAD_REQUEST)

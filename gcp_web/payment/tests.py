@@ -5,7 +5,7 @@ from datetime import datetime
 
 def test_request():
     order_id = f"{int(datetime.now().timestamp())}_524275902"
-    success_answer = f'http://127.0.0.1:8000/payment?user=524275902&tariff=1&_payform_status=success&_payform_id=29768335&_payform_order_id={order_id}&_payform_sign=c5fcdfb042185282b7e6ba960d6564ab00ebab8bb3366d3c54e3ba7ce75e75c6'
+    success_answer = f'http://127.0.0.1:8000/payment?user=524275902&tariff=1&duration=3&_payform_status=success&_payform_id=29768335&_payform_order_id={order_id}&_payform_sign=c5fcdfb042185282b7e6ba960d6564ab00ebab8bb3366d3c54e3ba7ce75e75c6'
 
     response = requests.get(url=success_answer)
     print(response.status_code)

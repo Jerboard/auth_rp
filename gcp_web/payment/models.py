@@ -94,8 +94,8 @@ class Tariff(models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     plugin = models.ForeignKey(Plugin, on_delete=models.CASCADE, related_name="tariffs", verbose_name="Плагин")
     name = models.CharField(max_length=255, verbose_name="Название тарифа")
-    price = models.FloatField(verbose_name="Цена")
-    duration = models.IntegerField(verbose_name="Длительность (месяцы)")
+    price = models.IntegerField(verbose_name="Цена")
+    # duration = models.IntegerField(verbose_name="Длительность (месяцы)")
     is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
     is_active = models.BooleanField(default=True, verbose_name="Активен")
 
@@ -128,7 +128,7 @@ class Payment(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="payment", verbose_name="Пользователь")
     tariff = models.ForeignKey(Tariff, on_delete=models.SET_NULL, null=True, related_name="payment", verbose_name="Тариф")
     plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="payment", verbose_name="Плагин")
-    price = models.FloatField(verbose_name="Цена")
+    price = models.IntegerField(verbose_name="Цена")
     duration = models.IntegerField(verbose_name="Длительность (месяцы)")
     is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
 
@@ -144,8 +144,8 @@ class Payment(models.Model):
         return f"{self.name} ({self.price} ₽)"
 
     @classmethod
-    def add(cls, order_id: str, tariff_id: int):
-        pass
+    def get_full_data(cls, payment_id: int) -> t.Optional[t.Self]:
+        return Payment.objects.select_related("tariff").filter(id=payment_id).first()
 
 
 # платежи

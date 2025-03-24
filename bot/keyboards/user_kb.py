@@ -26,11 +26,20 @@ def get_select_tariff_kb(tariffs: list[Tariff]) -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
     for tariff in tariffs:
         kb.button(
-            text=f'{tariff.name} {round(tariff.price)} руб. {tariff.duration} мес.',
-            callback_data=f'{CB.CREATE_PAY_URL.value}:{tariff.id}'
+            text=f'{tariff.name} {round(tariff.price)} руб.',
+            callback_data=f'{CB.SELECT_DURATION.value}:{tariff.id}'
         )
 
     return kb.adjust(1).as_markup()
+
+
+# Кнопки выбора тарифа
+def get_select_duration_kb(tariff_id: int) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    for i in range(1, 13):
+        kb.button(text=f'{i}', callback_data=f'{CB.CREATE_PAY_URL.value}:{tariff_id}:{i}')
+
+    return kb.adjust(6).as_markup()
 
 
 # Кнопки со ссылкой на оплату

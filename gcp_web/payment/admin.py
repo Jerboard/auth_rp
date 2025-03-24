@@ -16,7 +16,7 @@ class UserAdmin(ModelAdmin):
 
 @admin.register(Tariff)
 class TariffAdmin(ModelAdmin):
-    list_display = ("name", "plugin", "price", "duration", "is_corporate", "is_active")
+    list_display = ("name", "plugin", "price", "is_corporate", "is_active")
     list_filter = ("is_active", "is_corporate")
     search_fields = ("name", "plugin__name")
     ordering = ("-created_at",)
@@ -25,7 +25,7 @@ class TariffAdmin(ModelAdmin):
 class TariffInline(TabularInline):  # 👈 Инлайн-редактирование тарифов внутри плагинов
     model = Tariff
     extra = 1  # Количество пустых форм для добавления новых тарифов
-    fields = ("name", "price", "duration", "is_corporate", "is_active")
+    fields = ("name", "price", "is_corporate", "is_active")
     show_change_link = True
 
 

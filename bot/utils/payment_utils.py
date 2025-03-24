@@ -13,12 +13,27 @@ logger = logging.getLogger(__name__)
 
 
 class ProdamusPayment:
-    def __init__(self, prodamus_url: str, prodamus_secret_key: str, prodamus_success_url: str, return_url: str, tariff):
+    def __init__(
+            self,
+            prodamus_url: str,
+            prodamus_secret_key: str,
+            prodamus_return_url: str,
+            prodamus_success_url: str,
+            prodamus_notice_url: str,
+            duration: int,
+            tariff_id: int,
+            tariff_name: str,
+            amount: int,
+    ):
         self.prodamus_url = prodamus_url
         self.secret_key = prodamus_secret_key
+        self.prodamus_return_url = prodamus_return_url
         self.prodamus_success_url = prodamus_success_url
-        self.return_url = return_url
-        self.tariff = tariff
+        self.prodamus_notice_url = prodamus_notice_url
+        self.tariff_id = tariff_id
+        self.tariff_name = tariff_name
+        self.amount = amount
+        self.duration = duration
 
     # обновлённая сигнатура
     def _generate_signature(self, data: Dict[str, Any]) -> str:
@@ -46,21 +61,24 @@ class ProdamusPayment:
         """Подготовка данных для оплаты"""
         order_id = f"{int(datetime.now().timestamp())}_{user_id}"
 
-        success_payload = f'?user={user_id}&tariff={self.tariff.id}'
+        success_payload = f'?user={user_id}&order={order_id}&tariff={self.tariff_id}&duration={self.duration}'
+        logger.warning(f'>>>> {self.prodamus_notice_url + success_payload}')
 
         # Базовые данные и товары
         data = {
             'order_id': order_id,
             'customer_extra': "Текст, который отобразится в поле 'Дополнительные данные'",
             'do': 'pay',
-            "urlReturn": self.return_url,
-            "urlSuccess": self.prodamus_success_url + success_payload,
-            # "urlNotification": conf.prodamus_notice_url,
+            'sys': 'niktarion',
+            "urlReturn": self.prodamus_return_url,
+            "urlSuccess": self.prodamus_success_url,  # возвращаем на страницу магазина
+            # "urlSuccess": self.prodamus_success_url + success_payload,
+            "urlNotification": self.prodamus_notice_url + success_payload,
             # "urlNotification": notice_url,
             'products': [
                 {
-                    'name': self.tariff.name,
-                    'price': self.tariff.price,
+                    'name': self.tariff_name,
+                    'price': self.amount,
                     'quantity': '1',
                 },
             ],

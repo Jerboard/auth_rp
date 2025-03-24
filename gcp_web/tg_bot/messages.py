@@ -5,7 +5,7 @@ from datetime import datetime
 from django.utils.timezone import localtime, make_aware
 
 from gcp_web import settings
-from payment.models import Tariff, User
+from payment.models import Tariff, User, Payment
 from .init import bot
 from .text import texts_dict
 from .payment_utils import ProdamusPayment
@@ -45,19 +45,34 @@ def send_success_payment_tg(user: User, tariff: Tariff, duration: int, end_time:
         logger.warning(e)
 
 
-def send_notice_tg(user_id: int, text_key: str, tariff_id: int) -> None:
-    logger.warning(f'send_notice_tg: {user_id}, {text_key} {tariff_id}')
+def send_notice_tg(user_id: int, text_key: str, payment_id: int) -> None:
+    logger.warning(f'send_notice_tg: {user_id}, {text_key} {payment_id}')
     try:
         text = texts_dict.get(text_key)
-        tariff = Tariff.get_by_id(tariff_id)
+        payment = Payment.get_full_data(payment_id)
+        tariff: Tariff = payment.tariff
 
         if tariff:
+            # Prodamus = ProdamusPayment(
+            #     prodamus_url=settings.PRODAMUS_URL,
+            #     prodamus_secret_key=settings.PRODAMUS_KEY,
+            #     prodamus_success_url=settings.PRODAMUS_SUCCESS_URL,
+            #     return_url=settings.RETURN_URL,
+            #     tariff=tariff
+            # )
+
+            amount = tariff.price * payment.duration
+
             Prodamus = ProdamusPayment(
                 prodamus_url=settings.PRODAMUS_URL,
                 prodamus_secret_key=settings.PRODAMUS_KEY,
                 prodamus_success_url=settings.PRODAMUS_SUCCESS_URL,
-                return_url=settings.RETURN_URL,
-                tariff=tariff
+                prodamus_return_url=settings.PRODAMUS_RETURN_URL,
+                prodamus_notice_url=settings.PRODAMUS_NOTICE_URL,
+                duration=payment.duration,
+                tariff_id=tariff.id,
+                tariff_name=tariff.name,
+                amount=amount,
             )
 
             url = Prodamus.create_payment_link(user_id=user_id,)

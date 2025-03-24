@@ -25,18 +25,19 @@ PRODAMUS_URL = os.getenv('PRODAMUS_URL')
 PRODAMUS_KEY = os.getenv('PRODAMUS_KEY')
 RETURN_URL = os.getenv('RETURN_URL')
 
+PRODAMUS_SUCCESS_URL = os.getenv('PRODAMUS_SUCCESS_UR')
+PRODAMUS_RETURN_URL = os.getenv('BOT_LINK')
 
 if DEBUG:
     ALLOWED_HOSTS = ['*']
     BOT_TOKEN = os.getenv('TEST_TOKEN')
-    PRODAMUS_SUCCESS_URL = os.getenv('PRODAMUS_SUCCESS_URL_TEST')
+    PRODAMUS_NOTICE_URL = os.getenv('PRODAMUS_NOTICE_URL_TEST')
     OWNER_ID = int(os.getenv('DEV_ID'))
 
 else:
-    # ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'nginx', '195.133.73.38']
-    ALLOWED_HOSTS = ['195.133.73.38']
+    ALLOWED_HOSTS = [os.getenv('PROJECT_IP')]
     BOT_TOKEN = os.getenv('TOKEN')
-    PRODAMUS_SUCCESS_URL = os.getenv('PRODAMUS_SUCCESS_URL')
+    PRODAMUS_NOTICE_URL = os.getenv('PRODAMUS_NOTICE_URL')
     OWNER_ID = int(os.getenv('OWNER_ID'))
 
 # Application definition
@@ -146,7 +147,8 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_TZ = True
+# USE_TZ = True
+USE_TZ = False
 
 DATETIME_FORMAT = '%H:%M %d.%m.%Y'
 DATETIME_FORMAT_ISO = '"%Y-%m-%dT%H:%M:%SZ"'

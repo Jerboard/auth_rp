@@ -10,7 +10,8 @@ class Config:
         token = os.getenv("TEST_TOKEN")
         channel_id = int(os.getenv('CHANNEL_ID_TEST'))
         channel_link = os.getenv('CHANNEL_LINK_TEST')
-        prodamus_success_url = 'https://webhook.site/6765be94-4d3f-408a-90c8-88cde43dbab0/payment'
+        prodamus_notice_url = os.getenv('PRODAMUS_NOTICE_URL_TEST')
+
 
     else:
         token = os.getenv("TEST_TOKEN")
@@ -19,7 +20,7 @@ class Config:
         # token = os.getenv("TOKEN")
         # channel_id = int(os.getenv('CHANNEL_ID'))
         # channel_link = os.getenv('CHANNEL_LINK')
-        prodamus_success_url = os.getenv('PRODAMUS_SUCCESS_URL')
+        prodamus_notice_url = os.getenv('PRODAMUS_NOTICE_URL')
 
     db_host = os.getenv('DB_HOST')
     db_port = os.getenv('DB_PORT')
@@ -34,7 +35,8 @@ class Config:
     tz = ZoneInfo('Europe/Moscow')
 
     prodamus_url = os.getenv('PRODAMUS_URL')
-    return_url = os.getenv('RETURN_URL')
+    return_url = os.getenv('BOT_LINK')
+    prodamus_success_url = os.getenv('PRODAMUS_SUCCESS_URL')
     # prodamus_shop_id = int(os.getenv('PRODAMUS_SHOP_ID'))
     prodamus_secret_key = os.getenv('PRODAMUS_KEY')
 

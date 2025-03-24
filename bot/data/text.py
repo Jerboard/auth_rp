@@ -34,7 +34,8 @@ texts_dict: dict = {
     'com_pay': 'Выберите плагин, который хотите подключить',
     'select_plugin': 'Выберите плагин',
     'sent_select_tariff_msg': 'Выберите тариф',
-    'create_pay_url': 'Перейти к оплате',
+    'sent_select_duration_msg': 'Выберите продолжительность подписки',
+    'create_pay_url': '{tarif}Перейти к оплате',
     'free_msg_hnd': 'Если у вас есть вопросы обратитесь к @NiktarioN',
     'check_user_sub': '❗ Вы отписались от канала. Все функции плагинов аннулированы',
 

@@ -56,3 +56,13 @@ async def sent_select_tariff_msg(user_id: int, plugin_id: int) -> None:
         reply_markup=kb.get_select_tariff_kb(tariffs)
     )
 
+
+# выбор продолжительности тарифа
+# async def sent_select_duration_msg(user_id: int, tariff_id: int) -> None:
+#
+#     await bot.send_message(
+#         chat_id=user_id,
+#         text=texts_dict.get('sent_select_duration_msg'),
+#         reply_markup=kb.get_select_duration_kb(tariff_id)
+#     )
+

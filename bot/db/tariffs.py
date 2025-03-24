@@ -16,8 +16,8 @@ class Tariff(Base):
     updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
     plugin_id: Mapped[int] = mapped_column(sa.Integer)
     name: Mapped[str] = mapped_column(sa.String)
-    price: Mapped[float] = mapped_column(sa.Float)
-    duration: Mapped[int] = mapped_column(sa.Integer)
+    price: Mapped[float] = mapped_column(sa.Integer)
+    # duration: Mapped[int] = mapped_column(sa.Integer)
     is_corporate: Mapped[bool] = mapped_column(sa.Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(sa.Boolean, default=True)
 
