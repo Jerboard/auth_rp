@@ -4,7 +4,8 @@ from datetime import datetime
 
 
 def test_payment_request():
-    url = "http://127.0.0.1:8000/payment/"
+    url = "http://127.0.0.1/payment/"
+    url = "http://195.133.73.38//payment/"
     data = {
         "date": "2025-03-25T15:49:20+03:00",
         "order_id": random.randint(1000000, 9999999),
@@ -21,7 +22,7 @@ def test_payment_request():
         "attempt": "1",
         "sys": "niktarion",
         "_param_user": "524275902",
-        "_param_tariff": "6",
+        "_param_tariff": "1",
         "products": [{"name": "Тест тариф 1", "price": "7000.00", "quantity": "10", "sum": "70000.00"}],
         "payment_status": "success",
         "payment_status_description": "Успешная оплата",

@@ -20,7 +20,8 @@ class Config:
         # token = os.getenv("TOKEN")
         # channel_id = int(os.getenv('CHANNEL_ID'))
         # channel_link = os.getenv('CHANNEL_LINK')
-        prodamus_notice_url = os.getenv('PRODAMUS_NOTICE_URL')
+        # prodamus_notice_url = os.getenv('PRODAMUS_NOTICE_URL')
+        prodamus_notice_url = 'http://195.133.73.38/payment/'
         return_url = os.getenv('BOT_LINK')
 
     db_host = os.getenv('DB_HOST')
