@@ -4,6 +4,8 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.jobstores.redis import RedisJobStore
 from apscheduler.executors.pool import ThreadPoolExecutor
 
+from django.conf import settings
+
 import os
 from zoneinfo import ZoneInfo
 
@@ -165,6 +167,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 LOG_DIR = os.path.join(BASE_DIR, 'logs')
 
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -180,27 +183,27 @@ LOGGING = {
     },
     'handlers': {
         'file': {
-            'level': 'WARNING',
+            'level': 'WARNING' if not settings.DEBUG else 'INFO',
             'class': 'logging.handlers.TimedRotatingFileHandler',
-            'filename': os.path.join(LOG_DIR, 'django.log'),
+            'filename': os.path.join(settings.BASE_DIR, 'logs', 'django.log'),
             'when': 'midnight',
             'backupCount': 7,
             'formatter': 'verbose',
         },
         'console': {
             'level': 'INFO',
-            # 'level': 'DEBUG',
             'class': 'logging.StreamHandler',
             'formatter': 'simple',
         },
     },
     'loggers': {
         'django': {
-            'handlers': ['file', 'console'],
+            'handlers': ['file'] if not settings.DEBUG else ['file', 'console'],
             'level': 'INFO',
             'propagate': True,
         },
     },
 }
+
 
 
