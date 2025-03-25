@@ -13,16 +13,14 @@ class ErrorJournal(Base):
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     created_at: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
-    user_id: Mapped[int] = mapped_column(sa.BigInteger)
-    traceback: Mapped[str] = mapped_column(sa.Text)
-    message: Mapped[str] = mapped_column(sa.Text)
+    user_id: Mapped[int] = mapped_column(sa.BigInteger, nullable=True)
+    traceback: Mapped[str] = mapped_column(sa.Text, nullable=True)
+    message: Mapped[str] = mapped_column(sa.Text, nullable=True)
     comment: Mapped[str] = mapped_column(sa.String, nullable=True)
 
 
     @classmethod
     async def add(cls, user_id: int, traceback: str, message: str) -> None:
-        """Возвращает все тарифы для плагина"""
-
         query = sa.insert(cls).values(user_id=user_id, traceback=traceback, message=message)
 
         async with begin_connection() as conn:

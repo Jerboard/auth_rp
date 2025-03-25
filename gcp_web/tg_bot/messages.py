@@ -52,17 +52,9 @@ def send_notice_tg(user_id: int, text_key: str, payment_id: int) -> None:
         payment = Payment.get_full_data(payment_id)
         tariff: Tariff = payment.tariff
 
+        user = User.get_by_id(user_id)
+
         if tariff:
-            # Prodamus = ProdamusPayment(
-            #     prodamus_url=settings.PRODAMUS_URL,
-            #     prodamus_secret_key=settings.PRODAMUS_KEY,
-            #     prodamus_success_url=settings.PRODAMUS_SUCCESS_URL,
-            #     return_url=settings.RETURN_URL,
-            #     tariff=tariff
-            # )
-
-            amount = tariff.price * payment.duration
-
             Prodamus = ProdamusPayment(
                 prodamus_url=settings.PRODAMUS_URL,
                 prodamus_secret_key=settings.PRODAMUS_KEY,
@@ -72,10 +64,10 @@ def send_notice_tg(user_id: int, text_key: str, payment_id: int) -> None:
                 duration=payment.duration,
                 tariff_id=tariff.id,
                 tariff_name=tariff.name,
-                amount=amount,
+                amount=tariff.price,
             )
 
-            url = Prodamus.create_payment_link(user_id=user_id,)
+            url = Prodamus.create_payment_link(user_id=user_id, phone=user.phone, email=user.email)
 
             kb = InlineKeyboardMarkup(row_width=1)
             kb.add(InlineKeyboardButton(text='Перейти к оплате', url=url))

@@ -53,6 +53,9 @@ async def set_main_menu():
         BotCommand(command=MenuCommand.START.value, description='Перезапустить'),
         BotCommand(command=MenuCommand.PAY.value, description='Оплата'),
         BotCommand(command=MenuCommand.SUB.value, description='Подписка'),
+        BotCommand(command=MenuCommand.SETTINGS.value, description='Настройки'),
+        BotCommand(command=MenuCommand.INSTRUCTION.value, description='Инструкции'),
+        BotCommand(command=MenuCommand.HELP.value, description='Помощь'),
     ]
 
     await bot.set_my_commands(main_menu_commands)

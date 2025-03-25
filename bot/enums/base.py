@@ -6,6 +6,9 @@ class MenuCommand(str, Enum):
     START = 'start'
     PAY = 'pay'
     SUB = 'sub'
+    SETTINGS = 'settings'
+    INSTRUCTION = 'instruction'
+    HELP = 'help'
 
 
 # Команды меню
@@ -21,9 +24,12 @@ class TariffType(str, Enum):
     CORPORATE = 'corporate'
 
 
-# Ключи к автосообщениям
+# Ключи словарей
 class Key(str, Enum):
     END_SUB = 'end_sub'
+    NEXT_STEP = 'next_step'
+    PAYMENT = 'payment'
+    EDIT_USER = 'edit_user'
 
 
 # Ключи планировщика

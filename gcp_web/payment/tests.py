@@ -1,26 +1,38 @@
 import requests
-
+import random
 from datetime import datetime
 
 
-def test_request():
-    order_id = f"{int(datetime.now().timestamp())}_524275902"
-    success_answer = f'http://127.0.0.1:8000/payment?user=524275902&tariff=1&duration=3&_payform_status=success&_payform_id=29768335&_payform_order_id={order_id}&_payform_sign=c5fcdfb042185282b7e6ba960d6564ab00ebab8bb3366d3c54e3ba7ce75e75c6'
-
-    response = requests.get(url=success_answer)
-    print(response.status_code)
-    if response.status_code <= 204:
-        print('Успех!')
-        res_json: dict = response.json()
-        for k, v in res_json.items():
-            print(f'{k}: {v}')
-
-    else:
-        print(response.text)
+def test_payment_request():
+    url = "http://127.0.0.1:8000/payment/"
+    data = {
+        "date": "2025-03-25T15:49:20+03:00",
+        "order_id": random.randint(1000000, 9999999),
+        "order_num": f"{int(datetime.now().timestamp())}_524275902",
+        "domain": "niktarion.payform.ru",
+        "sum": 70000.00,
+        "currency": "rub",
+        "customer_phone": "+79812344567",
+        "customer_email": "jgjfn@mail.ru",
+        "customer_extra": "Тест тариф 1 на 10 мес.",
+        "payment_type": "Оплата картой, выпущенной в РФ",
+        "commission": 3.5,
+        "commission_sum": 2450.00,
+        "attempt": "1",
+        "sys": "niktarion",
+        "_param_user": "524275902",
+        "_param_tariff": "6",
+        "products": [{"name": "Тест тариф 1", "price": "7000.00", "quantity": "10", "sum": "70000.00"}],
+        "payment_status": "success",
+        "payment_status_description": "Успешная оплата",
+        "payment_init": "manual"
+    }
+    response = requests.post(url, json=data)
+    print(response.json())
 
 
 if __name__ == '__main__':
-    test_request()
+    test_payment_request()
 
 
 '''

@@ -15,20 +15,23 @@ logger = logging.getLogger(__name__)
 
 
 class PaymentView(APIView):
-    def get(self, request):
-        serializer = PaymentSerializer(data=request.query_params)  # ✅ Берём GET-параметры
+    def post(self, request):
+        serializer = PaymentSerializer(data=request.data)  # ✅ Берём тело POST-запроса
 
         if not serializer.is_valid():
             return Response({"status": "error", "message": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
         data = serializer.validated_data
-        user_id = data["user"]
-        tariff_id = data["tariff"]
-        duration = data["duration"]
-        order_id = data["order"]
+        user_id = data["_param_user"]
+        tariff_id = data["_param_tariff"]
+        order_num = data["order_num"]
+        order_id = data["order_id"]
+        payment_status = data["payment_status"]
+        duration = int(data["products"][0]["quantity"])  # Берём количество месяцев из товара
 
-        # if payform_status != "success":
-        #     return Response({"status": "error", "message": "Invalid request"}, status=status.HTTP_400_BAD_REQUEST)
+        if payment_status != "success":
+            return Response({"status": "error", "message": "Invalid payment status"},
+                            status=status.HTTP_400_BAD_REQUEST)
 
         try:
             user = User.get_by_id(user_id)
@@ -37,10 +40,11 @@ class PaymentView(APIView):
             # ✅ Создаём запись о платеже
             new_payment = Payment.objects.create(
                 id=order_id,
+                order_num=order_num,
                 user=user,
                 tariff=tariff,
                 plugin=tariff.plugin,
-                price=tariff.price,
+                price=float(data["sum"]),
                 duration=duration,
                 is_corporate=tariff.is_corporate,
             )
@@ -51,7 +55,7 @@ class PaymentView(APIView):
                 plugin_internal_id=tariff.plugin.internal_id
             )
 
-            # ✅ Считаем дату окончания подписки
+            # ✅ Определяем дату окончания подписки
             end_subscribe_time = now()
             if subscription and subscription.end_sub_time > end_subscribe_time:
                 end_subscribe_time = subscription.end_sub_time
@@ -74,7 +78,6 @@ class PaymentView(APIView):
             ut.scheduler_end_subscribe(subscribe_id=subscription.id, end_date=end_subscribe_time)
 
             # ✅ Отправляем сообщение пользователю
-            # send_success_payment_tg(chat_id=user.user_id, end_time=end_subscribe_time)
             send_success_payment_tg(
                 user=user,
                 tariff=tariff,
@@ -86,5 +89,4 @@ class PaymentView(APIView):
 
         except Exception as e:
             logger.warning(f"Ошибка обработки платежа:\n {e}", exc_info=True)
-            # logger.warning(f"Ошибка обработки платежа with_traceback:\n {e.with_traceback()}")
             return Response({"status": "error", "message": "Ошибка обработки"}, status=status.HTTP_400_BAD_REQUEST)

@@ -32,7 +32,7 @@ class ProdamusPayment:
         self.prodamus_notice_url = prodamus_notice_url
         self.tariff_id = tariff_id
         self.tariff_name = tariff_name
-        self.amount = amount
+        self.tariff_price = amount
         self.duration = duration
 
     # обновлённая сигнатура
@@ -57,29 +57,31 @@ class ProdamusPayment:
             else:
                 dictionary[key] = str(value)
 
-    def _prepare_payment_data(self, user_id: int) -> Dict[str, Any]:
+    def _prepare_payment_data(self, user_id: int, phone: str, email: str) -> Dict[str, Any]:
         """Подготовка данных для оплаты"""
         order_id = f"{int(datetime.now().timestamp())}_{user_id}"
 
-        success_payload = f'?user={user_id}&order={order_id}&tariff={self.tariff_id}&duration={self.duration}'
-        logger.warning(f'>>>> {self.prodamus_notice_url + success_payload}')
+        # success_payload = f'?user={user_id}&order={order_id}&tariff={self.tariff_id}&duration={self.duration}'
+        # logger.warning(f'>>>> {self.prodamus_notice_url + success_payload}')
 
         # Базовые данные и товары
         data = {
             'order_id': order_id,
-            'customer_extra': "Текст, который отобразится в поле 'Дополнительные данные'",
+            'customer_extra': f'{self.tariff_name} на {self.duration} мес.',
             'do': 'pay',
             'sys': 'niktarion',
+            'customer_phone': phone,
+            'customer_email': email,
+            '_param_user': user_id,
+            '_param_tariff': self.tariff_id,
             "urlReturn": self.prodamus_return_url,
             "urlSuccess": self.prodamus_success_url,  # возвращаем на страницу магазина
-            # "urlSuccess": self.prodamus_success_url + success_payload,
-            "urlNotification": self.prodamus_notice_url + success_payload,
-            # "urlNotification": notice_url,
+            "urlNotification": self.prodamus_notice_url,
             'products': [
                 {
                     'name': self.tariff_name,
-                    'price': self.amount,
-                    'quantity': '1',
+                    'price': self.tariff_price,
+                    'quantity': self.duration,
                 },
             ],
         }
@@ -107,11 +109,13 @@ class ProdamusPayment:
     def create_payment_link(
             self,
             user_id: int,
+            phone: str,
+            email: str,
     ) -> Optional[str]:
         """Создание ссылки на оплату"""
         try:
             # Подготовка данных
-            data = self._prepare_payment_data(user_id)
+            data = self._prepare_payment_data(user_id=user_id, email=email, phone=phone)
 
             # Генерация URL
             url = self._generate_url(data)
@@ -121,24 +125,6 @@ class ProdamusPayment:
         except Exception as e:
             logger.warning(e)
             return None
-
-    def verify_callback(self, data: Dict[str, Any]) -> bool:
-        """Проверка подписи колбэка"""
-        try:
-            if 'signature' not in data:
-                return False
-
-            received_signature = data.pop('signature')
-            calculated_signature = self._generate_signature(data)
-
-            if calculated_signature != received_signature:
-                return False
-
-            return True
-
-        except Exception as e:
-            logger.warning(e)
-            return False
 
 
 """

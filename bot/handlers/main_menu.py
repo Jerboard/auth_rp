@@ -1,6 +1,6 @@
 from aiogram.types import Message, CallbackQuery, InputMediaPhoto, ReplyKeyboardRemove
 from aiogram.fsm.context import FSMContext
-from aiogram.filters.command import CommandStart
+from aiogram.filters.command import CommandStart, Command
 
 import asyncio
 
@@ -10,7 +10,7 @@ from db import User
 from settings import conf, log_error
 from init import dp, bot
 from data import texts_dict
-from enums import CB
+from enums import CB, MenuCommand
 
 
 # Команда старт
@@ -54,3 +54,21 @@ async def check_subscribe(cb: CallbackQuery, state: FSMContext):
 
     else:
         await cb.answer(texts_dict.get('check_subscribe'), show_alert=True)
+
+
+# Команда инструкции
+@dp.message(Command(MenuCommand.INSTRUCTION.value))
+async def com_instruction(msg: Message, state: FSMContext):
+    await state.clear()
+    text = texts_dict.get('com_instruction')
+
+    await msg.answer(text)
+
+
+# Команда помощь
+@dp.message(Command(MenuCommand.HELP.value))
+async def com_help(msg: Message, state: FSMContext):
+    await state.clear()
+    text = texts_dict.get('com_help')
+
+    await msg.answer(text)

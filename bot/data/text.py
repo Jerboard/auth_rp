@@ -32,11 +32,22 @@ texts_dict: dict = {
 
         ''',
     'com_pay': 'Выберите плагин, который хотите подключить',
+    'com_instruction': 'Тут различные полезные инструкции',
+    'com_help': 'Тут помощь, ссылка на поддержку',
     'select_plugin': 'Выберите плагин',
     'sent_select_tariff_msg': 'Выберите тариф',
     'sent_select_duration_msg': 'Выберите продолжительность подписки',
-    'create_pay_url': '{tarif}Перейти к оплате',
+    'sent_pay_link_msg': '{tariff_name} на {duration} мес. за {amount} руб.',
     'free_msg_hnd': 'Если у вас есть вопросы обратитесь к @NiktarioN',
     'check_user_sub': '❗ Вы отписались от канала. Все функции плагинов аннулированы',
+    'send_ask_phone_msg': 'Отправьте контактный номер телефона',
+    'send_ask_email_msg': 'Отправьте адрес электронной почты',
+    'send_save_phone_msg': 'Номер телефона обновлён',
+    'send_save_email_msg': 'Адрес почты обновлён',
+    'send_user_settings_msg':
+        '{full_name}\n'
+        'Телефон: <tg-spoiler>{phone}</tg-spoiler>\n'
+        'Почта: <tg-spoiler>{email}</tg-spoiler>',
+    'error': '❗ Произошла ошибка, попробуйте перезапустить бот повторить последнее действие\n\nПерезапуск /start',
 
 }

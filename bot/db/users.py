@@ -16,12 +16,12 @@ class User(Base):
     first_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
     last_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
     last_check_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
-    # end_sub_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
     full_name: Mapped[str] = mapped_column(sa.String)
     username: Mapped[str] = mapped_column(sa.String, nullable=True)
+    phone: Mapped[str] = mapped_column(sa.String, nullable=True)
+    email: Mapped[str] = mapped_column(sa.String, nullable=True)
     is_sub: Mapped[bool] = mapped_column(sa.Boolean, default=False)
     plugin_hash: Mapped[str] = mapped_column(sa.String(), unique=True, nullable=True)
-    # status: Mapped[str] = mapped_column(sa.String(), default=UserStatus.NEW.value)
 
     @classmethod
     async def add(cls, user_id: int, full_name: str, username: str) -> None:
@@ -51,7 +51,9 @@ class User(Base):
             user_id: int,
             last_check_time: datetime = None,
             is_sub: bool = None,
-            plugin_hash: str = None
+            plugin_hash: str = None,
+            phone: str = None,
+            email: str = None,
     ) -> None:
         """Обновляет запись в таблице users"""
 
@@ -65,6 +67,12 @@ class User(Base):
 
         if plugin_hash:
             query = query.values(plugin_hash=plugin_hash)
+
+        if phone:
+            query = query.values(phone=phone)
+
+        if email:
+            query = query.values(email=email)
 
         async with begin_connection() as conn:
             await conn.execute(query)

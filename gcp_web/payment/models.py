@@ -14,23 +14,16 @@ class User(models.Model):
         full_name = 'not_tg'
         username = 'not_tg'
 
-
-    # choices_status = (
-    #     (UserStatus.NEW.value, 'Новый'),
-    #     (UserStatus.SUBSCRIBER.value, 'Подписан'),
-    #     (UserStatus.UNSUBSCRIBED.value, 'Кончилась подписка'),
-    # )
-
     user_id = models.BigIntegerField(primary_key=True, verbose_name="ID пользователя")
     first_visit = models.DateTimeField(auto_now_add=True, verbose_name="Первый визит")
     last_visit = models.DateTimeField(auto_now=True, verbose_name="Последний визит")
-    # end_sub_time = models.DateTimeField(null=True, verbose_name="Конец подписки")
     last_check_time = models.DateTimeField(null=True, blank=True, verbose_name="Время последней проверки")
     full_name = models.CharField(max_length=255, verbose_name="Полное имя")
     username = models.CharField(max_length=255, null=True, blank=True, verbose_name="Имя пользователя")
+    phone = models.CharField(max_length=255, null=True, blank=True, verbose_name="Телефон")
+    email = models.CharField(max_length=255, null=True, blank=True, verbose_name="Почта")
     is_sub = models.BooleanField(default=False, verbose_name="Подписка активна")
     plugin_hash = models.CharField(max_length=255, null=True, blank=True, verbose_name="Хеш плагина")
-    # status = models.CharField(max_length=255, null=True, blank=True, choices=choices_status, verbose_name="Статус")
 
     objects: models.Manager = models.Manager()
 
@@ -122,7 +115,8 @@ class Tariff(models.Model):
 # платежи
 class Payment(models.Model):
     # id = models.BigAutoField(primary_key=True, verbose_name="ID оплаты")
-    id = models.CharField(max_length=255, primary_key=True, verbose_name="Ордер")
+    id = models.IntegerField(verbose_name="ID Продамус", primary_key=True)
+    order_num = models.CharField(max_length=255, verbose_name="Ордер")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="payment", verbose_name="Пользователь")
@@ -141,7 +135,7 @@ class Payment(models.Model):
         verbose_name_plural = "Оплаты"
 
     def __str__(self):
-        return f"{self.name} ({self.price} ₽)"
+        return f"{self.id} ({self.price} ₽)"
 
     @classmethod
     def get_full_data(cls, payment_id: int) -> t.Optional[t.Self]:

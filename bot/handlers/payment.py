@@ -57,34 +57,9 @@ async def select_tariff(cb: CallbackQuery, state: FSMContext):
 
 # Формирует ссылку по тарифу и отдаёт пользователю
 @dp.callback_query(lambda cb: cb.data.startswith(CB.CREATE_PAY_URL.value))
-async def create_pay_url(cb: CallbackQuery, state: FSMContext):
+async def create_pay_link(cb: CallbackQuery, state: FSMContext):
     _, tariff_id_str, duration_str = cb.data.split(':')
     tariff_id = int(tariff_id_str)
     duration = int(duration_str)
 
-    tariff = await Tariff.get_by_id(tariff_id)
-    amount = tariff.price * duration
-
-    Prodamus = ut.ProdamusPayment(
-        prodamus_url=conf.prodamus_url,
-        prodamus_secret_key=conf.prodamus_secret_key,
-        prodamus_success_url=conf.prodamus_success_url,
-        prodamus_return_url=conf.return_url,
-        prodamus_notice_url=conf.prodamus_notice_url,
-        # prodamus_notice_url='https://webhook.site/a0fc488e-a73b-4310-a75e-82f3cbcd0d2b',
-        duration=duration,
-        tariff_id=tariff_id,
-        tariff_name=tariff.name,
-        amount=amount,
-    )
-    url = Prodamus.create_payment_link(user_id=cb.from_user.id)
-
-    text = texts_dict.get('create_pay_url')
-    text = f'{tariff.name} на {duration} мес. за {amount} руб.\n\n'
-
-    await cb.message.answer(text=text, reply_markup=kb.get_pay_url_kb(url))
-
-
-
-
-
+    await ut.sent_pay_link_msg(user_id=cb.from_user.id, tariff_id=tariff_id, duration=duration, state=state)

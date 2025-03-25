@@ -11,5 +11,4 @@ async def error_handler(ex: ErrorEvent):
     tb, msg = log_error (ex)
     user_id = ex.update.message.from_user.id if ex.update.message else None
 
-#     пишем в базу
     await ErrorJournal.add(user_id=user_id, traceback=tb, message=msg)

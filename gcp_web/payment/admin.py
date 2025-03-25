@@ -42,7 +42,7 @@ class PluginAdmin(ModelAdmin):
 class PaymentAdmin(ModelAdmin):
     list_display = ("user", "plugin", "tariff", "is_corporate", "price")
     list_filter = ("is_corporate",)
-    search_fields = ("user",)
+    search_fields = ("user", 'id', 'order_num')
     ordering = ("-created_at",)
 
 
