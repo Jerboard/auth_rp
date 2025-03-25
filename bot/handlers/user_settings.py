@@ -48,7 +48,9 @@ async def update_user_data(msg: Message, state: FSMContext):
     data = await state.get_data()
 
     if current_state == UserStatusFSM.PHONE.value:
-        if msg.entities and msg.entities[0].type == MessageEntityType.PHONE_NUMBER.value:
+        cleaned_phone = msg.text.translate(str.maketrans('', '', ' +-()'))
+        if cleaned_phone.isdigit():
+        # if msg.entities and msg.entities[0].type == MessageEntityType.PHONE_NUMBER.value:
             await User.update(user_id=msg.from_user.id, phone=msg.text)
             text = texts_dict.get('send_save_phone_msg')
 

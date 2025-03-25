@@ -11,7 +11,7 @@ from .models import User, Tariff, Payment, Subscription
 from . import utils as ut
 from .serializers import PaymentSerializer
 
-logger = logging.getLogger(__name__)
+# logger = logging.getLogger(__name__)
 
 
 class PaymentView(APIView):
@@ -88,5 +88,5 @@ class PaymentView(APIView):
             return Response({"status": "success"}, status=status.HTTP_200_OK)
 
         except Exception as e:
-            logger.warning(f"Ошибка обработки платежа:\n {e}", exc_info=True)
-            return Response({"status": "error", "message": "Ошибка обработки"}, status=status.HTTP_400_BAD_REQUEST)
+            logging.warning(f"Ошибка обработки платежа:\n {e}", exc_info=True)
+            return Response({"status": "error", "message": f"{e}"}, status=status.HTTP_400_BAD_REQUEST)
