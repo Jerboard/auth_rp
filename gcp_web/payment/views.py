@@ -18,6 +18,7 @@ class PaymentView(APIView):
     def post(self, request):
         serializer = PaymentSerializer(data=request.data)  # ✅ Берём тело POST-запроса
 
+        logging.warning(f'>>>>>  request.data\n\n{request.data}')
         logging.warning(f'>>>>>  serializer.is_valid() {serializer.is_valid()}')
 
         if not serializer.is_valid():
