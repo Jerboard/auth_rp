@@ -49,10 +49,14 @@ def send_error_payment_tg(request_data: dict) -> None:
     # сообщение пользователю
     logger.info('send_error_payment_tg')
     try:
+        error_text = ''
+        for k, v in request_data.items():
+            error_text += f'{k}: {v}\n'.replace('<', '').replace('>', '')
+
         # сообщение владельцу
         text = (
-            f'❗️ Ошибка оплаты\n\n'
-            f'{request_data}'
+            f'<b>❗️ Ошибка оплаты</b>\n\n'
+            f'<code>{error_text}</code>'
         )
         bot.send_message(chat_id=settings.OWNER_ID, text=text, parse_mode=None)
 
