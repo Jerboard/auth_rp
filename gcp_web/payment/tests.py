@@ -12,7 +12,7 @@ def test_payment_request():
         "order_id": random.randint(1000000, 9999999),
         "order_num": f"{int(datetime.now().timestamp())}_524275902",
         "domain": "niktarion.payform.ru",
-        "sum": 70001.00,
+        "sum": 7002.00,
         "currency": "rub",
         "customer_phone": "+79812344567",
         "customer_email": "jgjfn@mail.ru",

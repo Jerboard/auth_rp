@@ -21,6 +21,8 @@ class PaymentView(APIView):
         logging.warning(f'>>>>>  serializer.is_valid() {serializer.is_valid()}')
 
         if not serializer.is_valid():
+            send_error_payment_tg(request.data)
+            logging.warning(f'>>>>>  serializer.is_valid() {serializer.errors}')
             return Response({"status": "error", "message": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
         data = serializer.validated_data
@@ -32,6 +34,7 @@ class PaymentView(APIView):
         duration = int(data["products"][0]["quantity"])  # Берём количество месяцев из товара
 
         if payment_status != "success":
+            send_error_payment_tg(request.data)
             return Response({"status": "error", "message": "Invalid payment status"},
                             status=status.HTTP_400_BAD_REQUEST)
 
