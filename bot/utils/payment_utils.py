@@ -74,6 +74,7 @@ class ProdamusPayment:
             'customer_email': email,
             '_param_user': user_id,
             '_param_tariff': self.tariff_id,
+            '_param_duration': self.duration,
             "urlReturn": self.prodamus_return_url,
             "urlSuccess": self.prodamus_success_url,  # возвращаем на страницу магазина
             "urlNotification": self.prodamus_notice_url,

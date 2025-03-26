@@ -32,7 +32,7 @@ class PaymentView(APIView):
         order_num = data["order_num"]
         order_id = data["order_id"]
         payment_status = data["payment_status"]
-        duration = int(data["products"][0]["quantity"])  # Берём количество месяцев из товара
+        duration = data["_param_duration"]
 
         if payment_status != "success":
             send_error_payment_tg(request.data)
