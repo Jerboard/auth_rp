@@ -5,13 +5,14 @@ from datetime import datetime
 
 def test_payment_request():
     url = "http://127.0.0.1/payment/"
-    url = "http://195.133.73.38//payment/"
+    # url = "http://195.133.73.38//payment/"
+    url = 'http://195.133.73.38/payment/'
     data = {
         "date": "2025-03-25T15:49:20+03:00",
         "order_id": random.randint(1000000, 9999999),
         "order_num": f"{int(datetime.now().timestamp())}_524275902",
         "domain": "niktarion.payform.ru",
-        "sum": 70000.00,
+        "sum": 70001.00,
         "currency": "rub",
         "customer_phone": "+79812344567",
         "customer_email": "jgjfn@mail.ru",

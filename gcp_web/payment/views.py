@@ -6,7 +6,7 @@ from datetime import timedelta
 import logging
 
 from gcp_web.settings import PERIOD_LEN
-from tg_bot.messages import send_success_payment_tg
+from tg_bot.messages import send_success_payment_tg, send_error_payment_tg
 from .models import User, Tariff, Payment, Subscription
 from . import utils as ut
 from .serializers import PaymentSerializer
@@ -17,6 +17,8 @@ from .serializers import PaymentSerializer
 class PaymentView(APIView):
     def post(self, request):
         serializer = PaymentSerializer(data=request.data)  # ✅ Берём тело POST-запроса
+
+        logging.warning(f'>>>>>  serializer.is_valid() {serializer.is_valid()}')
 
         if not serializer.is_valid():
             return Response({"status": "error", "message": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
@@ -89,4 +91,5 @@ class PaymentView(APIView):
 
         except Exception as e:
             logging.warning(f"Ошибка обработки платежа:\n {e}", exc_info=True)
+            send_error_payment_tg(request.data)
             return Response({"status": "error", "message": f"{e}"}, status=status.HTTP_400_BAD_REQUEST)

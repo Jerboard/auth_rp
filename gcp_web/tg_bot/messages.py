@@ -45,6 +45,21 @@ def send_success_payment_tg(user: User, tariff: Tariff, duration: int, end_time:
         logger.warning(e)
 
 
+def send_error_payment_tg(request_data: dict) -> None:
+    # сообщение пользователю
+    logger.info('send_error_payment_tg')
+    try:
+        # сообщение владельцу
+        text = (
+            f'<b>❗️ Ошибка оплаты</b>\n\n'
+            f'<code>{request_data}</code>'
+        )
+        bot.send_message(chat_id=settings.OWNER_ID, text=text)
+
+    except Exception as e:
+        logger.warning(e)
+
+
 def send_notice_tg(user_id: int, text_key: str, payment_id: int) -> None:
     logger.warning(f'send_notice_tg: {user_id}, {text_key} {payment_id}')
     try:

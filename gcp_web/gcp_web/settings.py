@@ -38,9 +38,11 @@ if DEBUG:
 
 else:
     ALLOWED_HOSTS = [os.getenv('PROJECT_IP')]
-    BOT_TOKEN = os.getenv('TOKEN')
+    BOT_TOKEN = os.getenv('TEST_TOKEN')
+    # BOT_TOKEN = os.getenv('TOKEN')
     PRODAMUS_NOTICE_URL = os.getenv('PRODAMUS_NOTICE_URL')
-    OWNER_ID = int(os.getenv('OWNER_ID'))
+    # OWNER_ID = int(os.getenv('OWNER_ID'))
+    OWNER_ID = int(os.getenv('DEV_ID'))
 
 # Application definition
 INSTALLED_APPS = [
