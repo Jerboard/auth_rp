@@ -51,10 +51,10 @@ def send_error_payment_tg(request_data: dict) -> None:
     try:
         # сообщение владельцу
         text = (
-            f'<b>❗️ Ошибка оплаты</b>\n\n'
-            f'<code>{request_data}</code>'
+            f'❗️ Ошибка оплаты\n\n'
+            f'{request_data}'
         )
-        bot.send_message(chat_id=settings.OWNER_ID, text=text)
+        bot.send_message(chat_id=settings.OWNER_ID, text=text, parse_mode=None)
 
     except Exception as e:
         logger.warning(e)
