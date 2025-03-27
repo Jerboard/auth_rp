@@ -57,18 +57,18 @@ async def check_subscribe(cb: CallbackQuery, state: FSMContext):
 
 
 # Команда инструкции
-@dp.message(Command(MenuCommand.INSTRUCTION.value))
+@dp.message(Command(MenuCommand.INSTRUCTION.command))
 async def com_instruction(msg: Message, state: FSMContext):
     await state.clear()
     text = texts_dict.get('com_instruction')
 
-    await msg.answer(text)
+    await msg.answer(text, disable_web_page_preview=True)
 
 
 # Команда помощь
-@dp.message(Command(MenuCommand.HELP.value))
+@dp.message(Command(MenuCommand.HELP.command))
 async def com_help(msg: Message, state: FSMContext):
     await state.clear()
     text = texts_dict.get('com_help')
 
-    await msg.answer(text)
+    await msg.answer(text, disable_web_page_preview=True)

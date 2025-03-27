@@ -98,3 +98,5 @@ def send_notice_tg(user_id: int, text_key: str, payment_id: int) -> None:
 
     except Exception as e:
         logger.warning(e)
+
+# tree /F /A "D:\PycharmProjects\other\recode-plugins" > "D:\PycharmProjects\other\recode-plugins\Projects_Structure.txt"

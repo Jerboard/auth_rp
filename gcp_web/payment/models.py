@@ -150,6 +150,7 @@ class Subscription(models.Model):
     user_hash = models.CharField(max_length=255, verbose_name="Пользователь")
     # plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
     plugin_internal_id = models.CharField(max_length=255, verbose_name="Плагин")
+    is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
     end_sub_time = models.DateTimeField(verbose_name="Конец подписки")
 
     objects: models.Manager = models.Manager()
@@ -180,7 +181,7 @@ class Subscription(models.Model):
 
     # создаёт запись, если не существует или обновляет срок подписки
     @classmethod
-    def add_sub_api(cls, user_hash: str, plugin_internal_id: str, end_sub_time: datetime) -> None:
+    def add_sub_api(cls, user_hash: str, plugin_internal_id: str, is_corporate: bool, end_sub_time: datetime) -> None:
         result = cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
         if result:
             result.end_sub_time = end_sub_time
@@ -190,6 +191,7 @@ class Subscription(models.Model):
             cls.objects.create(
                 user_hash=user_hash,
                 plugin_internal_id=plugin_internal_id,
+                is_corporate=is_corporate,
                 end_sub_time=end_sub_time,
             )
 

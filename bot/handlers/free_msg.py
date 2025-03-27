@@ -11,4 +11,4 @@ from init import dp
 async def free_msg_hnd(msg: Message, state: FSMContext):
     await state.clear()
 
-    await msg.answer(texts_dict.get('free_msg_hnd'))
+    await msg.answer(texts_dict.get('free_msg_hnd'), disable_web_page_preview=True,)

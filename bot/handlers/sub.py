@@ -14,7 +14,7 @@ from enums import CB, MenuCommand
 
 
 # Команда старт
-@dp.message(Command(MenuCommand.SUB.value))
+@dp.message(Command(MenuCommand.SUB.command))
 async def com_sub(msg: Message, state: FSMContext):
     await state.clear()
 
@@ -28,14 +28,23 @@ async def com_sub(msg: Message, state: FSMContext):
     
     plugins = await get_plugins_with_subscriptions(user.plugin_hash)
     
-    text = "🔹 <b>Ваши доступные плагины:</b>\n\n"
+    text = "🔹 <b>🪄 ТВОИ ДОСТУПНЫЕ ПЛАГИНЫ</b>\n\n"
     
     for plugin in plugins:
 
-        if plugin.end_sub_time:
-            end_time_str = datetime.strftime(plugin.end_sub_time, conf.datetime_format)
-            text += f"✅ <b>{plugin.name}</b> (Подписка до: {end_time_str})\n"
+        if not plugin.end_sub_time:
+            sub_type = 'БЕСПЛАТНАЯ'
+        elif plugin.is_corporate:
+            sub_type = 'КОРПОРАТИВНАЯ'
         else:
-            text += f"🔸 <b>{plugin.name}</b> (Без подписки)\n"
+            sub_type = 'ИНДИВИДУАЛЬНАЯ'
+
+        end_date = datetime.strftime(plugin.end_sub_time, conf.date_format) if plugin.end_sub_time else 'НЕОГРАНИЧЕНО'
+
+        text += (
+            f'🔹 {plugin.name}\n'
+            f'Тип подписки: {sub_type}\n'
+            f'Дата окончания: {end_date}\n\n'
+        )
     
-    await msg.answer(text=text)
+    await msg.answer(text=text, disable_web_page_preview=True)

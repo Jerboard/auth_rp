@@ -12,7 +12,7 @@ from enums import CB, MenuCommand
 
 
 # Команда старт
-@dp.message(Command(MenuCommand.PAY.value))
+@dp.message(Command(MenuCommand.PAY.command))
 async def com_pay(msg: Message, state: FSMContext):
     await state.clear()
 
@@ -31,7 +31,7 @@ async def com_pay(msg: Message, state: FSMContext):
         await ut.sent_select_tariff_msg(user_id=msg.from_user.id, plugin_id=plugins[0].id)
 
     else:
-        await msg.answer(texts_dict.get('com_pay'), reply_markup=kb.get_select_plugin_kb(plugins))
+        await msg.answer(texts_dict.get('com_pay'), disable_web_page_preview=True, reply_markup=kb.get_select_plugin_kb(plugins))
 
 
 # Выбор тарифа
@@ -51,6 +51,7 @@ async def select_tariff(cb: CallbackQuery, state: FSMContext):
 
     await cb.message.answer(
         text=texts_dict.get('sent_select_duration_msg'),
+        disable_web_page_preview=True,
         reply_markup=kb.get_select_duration_kb(tariff_id)
     )
 

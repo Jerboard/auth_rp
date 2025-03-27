@@ -2,13 +2,17 @@ from enum import Enum
 
 
 # Команды меню
-class MenuCommand(str, Enum):
-    START = 'start'
-    PAY = 'pay'
-    SUB = 'sub'
-    SETTINGS = 'settings'
-    INSTRUCTION = 'instruction'
-    HELP = 'help'
+class MenuCommand(Enum):
+    START = ('start', 'Перезапустить')
+    PAY = ('pay', 'Оплата')
+    SUB = ('sub', 'Подписка')
+    PROFILE = ('profile', 'Настройки')
+    INSTRUCTION = ('instruction', 'Инструкции')
+    HELP = ('help', 'Помощь')
+    
+    def __init__(self, command, label):
+        self.command = command
+        self.label = label
 
 
 # Команды меню

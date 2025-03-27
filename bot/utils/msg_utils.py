@@ -15,6 +15,7 @@ async def send_subscribe_msg(user_id: int) -> None:
     await bot.send_message(
         chat_id=user_id,
         text=texts_dict.get('send_subscribe_msg'),
+        disable_web_page_preview=True,
         reply_markup=kb.get_subscribe_kb(),
     )
 
@@ -43,6 +44,7 @@ async def sent_main_msg(user_id: int, msg_id: int = None) -> None:
     else:
         await bot.send_message(
             chat_id=user_id,
+            disable_web_page_preview=True,
             text=text.format(
                 plugin_hash=plugin_hash
             )
@@ -56,6 +58,7 @@ async def sent_select_tariff_msg(user_id: int, plugin_id: int) -> None:
     await bot.send_message(
         chat_id=user_id,
         text=texts_dict.get('sent_select_tariff_msg'),
+        disable_web_page_preview=True,
         reply_markup=kb.get_select_tariff_kb(tariffs)
     )
 
@@ -109,7 +112,7 @@ async def sent_pay_link_msg(user_id: int, tariff_id: int, duration: int, state: 
         amount=amount,
     )
 
-    await bot.send_message(chat_id=user_id, text=text, reply_markup=kb.get_pay_url_kb(url))
+    await bot.send_message(chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_pay_url_kb(url))
 
 
 # отправляет просьбу отправить почту
@@ -130,7 +133,7 @@ async def send_ask_user_data_msg(
     else:
         text = texts_dict.get('send_ask_email_msg')
 
-    await bot.send_message(chat_id=user_id, text=text)
+    await bot.send_message(chat_id=user_id, disable_web_page_preview=True, text=text)
 
 
 # посмотреть данные пользователя
@@ -142,7 +145,7 @@ async def send_user_settings_msg(user_id: int):
         phone=user.phone,
         email=user.email,
     )
-    await bot.send_message(chat_id=user_id, text=text, reply_markup=kb.get_edit_user_data_kb())
+    await bot.send_message(chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_edit_user_data_kb())
 
 
 # отправляет просьбу отправить почту

@@ -18,13 +18,11 @@ class PaymentView(APIView):
     def post(self, request):
         serializer = PaymentSerializer(data=request.data)  # ✅ Берём тело POST-запроса
 
-        logging.warning(f'>>>>>  request.data\n\n{request.data}')
-        logging.warning(f'>>>>>  serializer.is_valid() {serializer.is_valid()}')
+        # logging.warning(f'>>>>>  request.data\n\n{request.data}')
 
         if not serializer.is_valid():
             send_error_payment_tg(request.data)
-            logging.warning(f'>>>>>  serializer.is_valid() {serializer.errors}')
-            return Response({"status": "error", "message": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"status": "error", "message": serializer.errors}, status=status.HTTP_200_OK)
 
         data = serializer.validated_data
         user_id = data["_param_user"]
@@ -76,6 +74,7 @@ class PaymentView(APIView):
                 subscription = Subscription.objects.create(
                     user_hash=user.plugin_hash,
                     plugin_internal_id=tariff.plugin.internal_id,
+                    is_corporate=tariff.is_corporate,
                     end_sub_time=end_subscribe_time
                 )
 

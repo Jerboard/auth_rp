@@ -62,7 +62,7 @@ class User(Base):
         if last_check_time:
             query = query.values(last_check_time=last_check_time, is_sub=True)
 
-        if is_sub:
+        if is_sub is not None:
             query = query.values(is_sub=is_sub)
 
         if plugin_hash:
@@ -92,7 +92,7 @@ class User(Base):
     async def get_for_check_sub(cls) -> t.Optional[t.Self]:
         """Последнего проверенного пользователя"""
 
-        query = sa.select(cls).where(cls.last_check_time.is_not(None)).order_by(sa.desc(cls.last_check_time))
+        query = sa.select(cls).where(cls.last_check_time.is_not(None), cls.is_sub).order_by(sa.desc(cls.last_check_time))
         async with begin_connection() as conn:
             result = await conn.execute(query)
 

@@ -142,6 +142,7 @@ class AddUserView(APIView):
                     Subscription.add_sub_api(
                         user_hash=user_hash,
                         plugin_internal_id=plugin.internal_id,
+                        is_corporate=False,  # спросить про индивидуальную и корпоративную
                         end_sub_time=parse_datetime(new_plugin['end_date'])
                     )
                 except Exception as e:

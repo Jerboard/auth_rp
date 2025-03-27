@@ -13,7 +13,7 @@ from enums import UserStatusFSM, Key, MenuCommand, CB
 
 
 # Команда настройки пользователя
-@dp.message(Command(MenuCommand.SETTINGS.value))
+@dp.message(Command(MenuCommand.PROFILE.command))
 async def com_settings(msg: Message, state: FSMContext):
     await state.clear()
 
@@ -86,4 +86,4 @@ async def update_user_data(msg: Message, state: FSMContext):
         await ut.send_user_settings_msg(msg.from_user.id)
 
     else:
-        await msg.answer(text=text)
+        await msg.answer(text=text, disable_web_page_preview=True)

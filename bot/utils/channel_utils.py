@@ -15,19 +15,13 @@ async def check_subscribe(user_id: int) -> bool:
 
         member_list = [ChatMemberStatus.MEMBER.value, ChatMemberStatus.CREATOR.value, ChatMemberStatus.ADMINISTRATOR.value]
         is_sub = True if chat_member.status in member_list else False
+
         await User.update(
             user_id=user_id,
             last_check_time=datetime.now(),
             is_sub=is_sub
         )
         return is_sub
-        # else:
-        #     await User.update(
-        #         user_id=user_id,
-        #         last_check_time=datetime.now(),
-        #         is_sub=False
-        #     )
-        #     return False
 
     except TelegramBadRequest as e:
         log_error(e)
