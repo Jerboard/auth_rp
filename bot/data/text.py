@@ -8,7 +8,7 @@ texts_dict: dict = {
     """,
 
     'check_subscribe': '❗ Для работы с ботом нужно подписаться на канал',
-    
+
     'sent_main_msg':
         '''
 Привет 👋
@@ -24,7 +24,7 @@ texts_dict: dict = {
 Для подключения размести код ниже настройках аккаунта проекта в разделе <b>«Счетчики и скрипты» в блоки HEAD и BODY</b>. После не забудь сохранить настройки, они применятся моментально или в течение 5 минут
 
 <pre><code>
-&lt;script data-script-name="Плагины для GetCourse от RE-CODE" src="https://test.ru"&gt;&lt;/script&gt;
+&lt;script data-script-name="Плагины для GetCourse от RE-CODE" src="https://test.ru/{plugin_hash}"&gt;&lt;/script&gt;
 </code></pre>
 
 Эта строка содержит твой уникальный код, с помощью которого система определит, что именно ты подключил проект
@@ -56,7 +56,7 @@ texts_dict: dict = {
 
 Для подключения размести код ниже в настройках аккаунта проекта в разделе <b>«Счетчики и скрипты» в блоки HEAD и BODY.</b> После не забудь сохранить настройки, они применятся моментально или в течение 5 минут
 <pre><code>
-&lt;script data-script-name="Плагины для GetCourse от RE-CODE" src="https://test.ru"&gt;&lt;/script&gt;
+&lt;script data-script-name="Плагины для GetCourse от RE-CODE" src="https://test.ru/{plugin_hash}"&gt;&lt;/script&gt;
 </code></pre>
 
 Эта строка содержит твой уникальный код, с помощью которого система определит, что именно ты подключил проект

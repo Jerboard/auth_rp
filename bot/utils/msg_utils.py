@@ -38,7 +38,7 @@ async def sent_main_msg(user_id: int, msg_id: int = None) -> None:
             chat_id=user_id,
             message_id=msg_id,
             text=text.format(
-                plugin_hash=plugin_hash
+                plugin_hash=plugin_hash,
             )
         )
     else:
@@ -146,41 +146,3 @@ async def send_user_settings_msg(user_id: int):
         email=user.email,
     )
     await bot.send_message(chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_edit_user_data_kb())
-
-
-# отправляет просьбу отправить почту
-# async def send_save_user_data_msg(user_id: int, current_state: str, state: FSMContext) -> None:
-#
-#     data = await state.get_data()
-#     await state.clear()
-#
-#     log_error(f'data >> {data}', wt=False)
-#
-#     if current_state == UserStatusFSM.PHONE.value:
-#         await User.update(user_id=user_id, phone=data['phone'])
-#         text = texts_dict.get('send_save_phone_msg')
-#
-#     elif current_state == UserStatusFSM.EMAIL.value:
-#         await User.update(user_id=user_id, email=data['email'])
-#         text = texts_dict.get('send_save_email_msg')
-#
-#     else:
-#         await bot.send_message(chat_id=user_id, text=texts_dict.get('error'))
-#         return
-#
-#     if data.get(Key.NEXT_STEP.value) == Key.PAYMENT.value:
-#         await sent_pay_link_msg(
-#             user_id=user_id,
-#             tariff_id=data.get('tariff_id'),
-#             duration=data.get('duration'),
-#             state=state
-#         )
-#
-#     else:
-#         await bot.send_message(
-#             chat_id=user_id,
-#             text=text,
-#             reply_markup=kb.get_subscribe_kb(),
-#         )
-
-
