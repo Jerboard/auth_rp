@@ -12,7 +12,8 @@ from enums import UserStatus
 class User(Base):
     __tablename__ = "users"
 
-    user_id: Mapped[int] = mapped_column(sa.BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(sa.BigInteger, unique=True, nullable=True)
     first_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
     last_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
     last_check_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
@@ -21,6 +22,7 @@ class User(Base):
     phone: Mapped[str] = mapped_column(sa.String, nullable=True)
     email: Mapped[str] = mapped_column(sa.String, nullable=True)
     is_sub: Mapped[bool] = mapped_column(sa.Boolean, default=False)
+    is_tg_user: Mapped[bool] = mapped_column(sa.Boolean, default=True)
     plugin_hash: Mapped[str] = mapped_column(sa.String(), unique=True, nullable=True)
 
     @classmethod

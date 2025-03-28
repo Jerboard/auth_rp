@@ -1,8 +1,10 @@
 import requests
 
-from gcp_web.settings import USER_BEARER, ADMIN_BEARER
+# from gcp_web.settings import USER_BEARER, ADMIN_BEARER
 
 BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
+USER_BEARER = '1'
+ADMIN_BEARER = '1'
 
 
 # 1️⃣ Тест для получения настроек плагина (GET-запрос)
@@ -21,8 +23,8 @@ def test_new_plugin():
 
     data = {
         "internal_id": '2f',
-        "name": "My Plugin 2",
-        "description": "Some plugin 2 description",
+        "name": "My Plugin 3",
+        # "description": "Some plugin 2 description",
         "is_active": True,
         "base_settings": {"foo2": "bar2"}
     }
@@ -38,8 +40,9 @@ def test_update_plugin():
 
     data = {
         "internal_id": '1f',
-        "user_hash": "f577gffe3dd",
-        "settings": {"foo": "updated_value", "foo1": "updated_value1"}
+        "project_id": '1f',
+        # "user_hash": "f577gffe3dd",
+        "settings": {"foo": "updated_value2", "foo1": "updated_value3"}
     }
     response = requests.post(f"{BASE_URL}update-plugin/", json=data, headers=headers)
 
@@ -52,7 +55,8 @@ def test_add_user():
     headers = {"Authorization": f"Bearer {ADMIN_BEARER}"}
 
     data = {
-        "user_hash": "f577gffe3dd",
+        "email": "dgs1df@mail.ru",
+        "user_hash": "fffffdddf1",
         "plugins": [
             {
                 "internal_id": '1f',

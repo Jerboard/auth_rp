@@ -39,7 +39,7 @@ async def check_subscribe(cb: CallbackQuery, state: FSMContext):
 
     if is_sub:
         # Заменяем сообщение
-        await cb.message.edit_text('Видим вашу подписку, сейчас отправим инструкцию...')
+        await cb.message.edit_text('Видим вашу подписку, сейчас отправим инструкцию...')  #  перенести
         # ждём 5 секунд
         await asyncio.sleep(5)
 

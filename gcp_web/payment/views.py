@@ -22,7 +22,7 @@ class PaymentView(APIView):
 
         if not serializer.is_valid():
             send_error_payment_tg(request.data)
-            return Response({"status": "error", "message": serializer.errors}, status=status.HTTP_200_OK)
+            return Response({"status": "error", "message": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
         data = serializer.validated_data
         user_id = data["_param_user"]
@@ -35,7 +35,7 @@ class PaymentView(APIView):
         if payment_status != "success":
             send_error_payment_tg(request.data)
             return Response({"status": "error", "message": "Invalid payment status"},
-                            status=status.HTTP_400_BAD_REQUEST)
+                            status=status.HTTP_200_OK)
 
         try:
             user = User.get_by_id(user_id)

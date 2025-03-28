@@ -14,15 +14,8 @@ class PluginSettings(models.Model):
     id = models.BigAutoField(primary_key=True, verbose_name="ID подписки")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
-    user_hash = models.CharField(max_length=255, verbose_name="Хеш пользователя")
-    plugin_internal_id = models.CharField(max_length=255, verbose_name="Внешний ID плагина", default='1f')
-    # plugin = models.ForeignKey(
-    #     Plugin,
-    #     on_delete=models.SET_NULL,
-    #     null=True,
-    #     related_name="plugin_settings",
-    #     verbose_name="Плагин"
-    # )
+    project_id = models.CharField(max_length=255, verbose_name="ID проекта", null=True)
+    plugin_internal_id = models.CharField(max_length=255, verbose_name="Внешний ID плагина")
     settings = models.TextField(verbose_name="Настройки")
 
     objects: models.Manager = models.Manager()
@@ -34,10 +27,10 @@ class PluginSettings(models.Model):
         # managed = False
 
     def __str__(self):
-        return f"Настройки {self.user_hash} на {self.plugin_internal_id}"
+        return f"Настройки {self.project_id} на {self.plugin_internal_id}"
 
     @classmethod
-    def _create_new_setting(cls, plugin_internal_id: str, user_hash: str, settings: str = None) -> t.Optional[t.Self]:
+    def _create_new_setting(cls, plugin_internal_id: str, project_id: str, settings: str = None) -> t.Optional[t.Self]:
         if not settings:
             plugin = Plugin.objects.filter(internal_id=plugin_internal_id).first()
             if plugin:
@@ -46,31 +39,31 @@ class PluginSettings(models.Model):
                 raise Http404(f"Плагин с internal_id={plugin_internal_id} не найден")
 
         result = cls.objects.create(
-            user_hash=user_hash,
             plugin_internal_id=plugin_internal_id,
-            settings=settings
+            project_id=project_id,
+            settings=settings,
         )
         result.save()
         return result
 
     # возвращает настройки плагина, если их ещё нет создаёт из стандартных настроек
     @classmethod
-    def get_plugin_settings(cls, internal_id: str, user_hash: str) -> t.Optional[t.Self]:
-        result = cls.objects.filter(user_hash=user_hash, plugin_internal_id=internal_id).first()
+    def get_plugin_settings(cls, internal_id: str, project_id: str) -> t.Optional[t.Self]:
+        result = cls.objects.filter(project_id=project_id, plugin_internal_id=internal_id).first()
 
         if result:
             return result
 
         else:
             try:
-                return cls._create_new_setting(user_hash=user_hash, plugin_internal_id=internal_id)
+                return cls._create_new_setting(user_hash=project_id, plugin_internal_id=internal_id)
             except Exception as e:
                 logger.warning(e)
 
     # обновляет настройки плагина для пользователя
     @classmethod
-    def update_plugin_settings(cls, internal_id: str, user_hash: str, settings: str) -> None:
-        current_settings: t.Self = cls.objects.filter(user_hash=user_hash, plugin_internal_id=internal_id).first()
+    def update_plugin_settings(cls, internal_id: str, settings: str, project_id: str) -> None:
+        current_settings: t.Self = cls.objects.filter(project_id=project_id, plugin_internal_id=internal_id).first()
 
         if current_settings:
             current_settings.settings = settings
@@ -78,7 +71,11 @@ class PluginSettings(models.Model):
 
         else:
             try:
-                cls._create_new_setting(user_hash=user_hash, plugin_internal_id=internal_id, settings=settings)
+                cls._create_new_setting(
+                    project_id=project_id,
+                    plugin_internal_id=internal_id,
+                    settings=settings
+                )
             except Exception as e:
-                logger.warning(e)
+                logger.warning(e, exc_info=True)
 

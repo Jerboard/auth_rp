@@ -7,7 +7,7 @@ from datetime import datetime
 
 import logging
 
-from gcp_web.settings import USER_BEARER, ADMIN_BEARER
+from gcp_web.settings import USER_BEARER, ADMIN_BEARER, DEBUG
 from payment.models import Subscription, Plugin, User
 from .models import PluginSettings
 from .serializers import (
@@ -24,7 +24,9 @@ logger = logging.getLogger(__name__)
 
 # проверка токена
 def check_token(request: Request, is_admin: bool = False):
-    # return True
+    if DEBUG:
+        return True
+
     auth_header = request.headers.get("Authorization")
     if not auth_header or not auth_header.startswith("Bearer "):
         return Response({"error": "Токен отсутствует"}, status=status.HTTP_401_UNAUTHORIZED)
@@ -37,7 +39,7 @@ def check_token(request: Request, is_admin: bool = False):
 
 # 1️⃣ Получение настроек
 class GetSettingView(APIView):
-    def get(self, request: Request):
+    def post(self, request: Request):
         if not check_token(request=request):
             return Response({"error": "Неверный токен"}, status=status.HTTP_403_FORBIDDEN)
 
@@ -46,21 +48,39 @@ class GetSettingView(APIView):
 
             internal_id = serializer.validated_data["internal_id"]
             user_hash = serializer.validated_data["user_hash"]
+            email = serializer.validated_data["email"]
+            project_id = serializer.validated_data["project_id"]
 
             # проверка пользователя
             user = User.get_by_hash(user_hash=user_hash)
             if not user:
+                user = User.get_by_email(email=email)
+
+            # если пользователя нет
+            if not user:
                 return Response({'error': 'user not found'}, status=status.HTTP_400_BAD_REQUEST)
-            if not user.is_sub:
+
+            # если пользователь из телеграмма и не подписан на канал
+            if not user.is_sub and user.is_tg_user:
                 return Response({'error': 'access is closed'}, status=status.HTTP_400_BAD_REQUEST)
 
             # подтягиваем данные
-            settings_data = PluginSettings.get_plugin_settings(internal_id=internal_id, user_hash=user_hash)
+            settings_data = PluginSettings.get_plugin_settings(internal_id=internal_id, project_id=project_id)
             subscribe = Subscription.get_sub_internal(plugin_internal_id=internal_id, user_hash=user_hash)
+
+            # проверяем тип подписки
+            paid = False
+            # если подписка корпоративная то оплачена
+            if subscribe.is_corporate:
+                paid = True
+
+            # если емаил пользователя совпадает с емейлом оплатившего подписку
+            elif subscribe and email == user.email:
+                paid = True
 
             return Response(
                 {
-                    "paid": bool(subscribe),  # Преобразуем в bool
+                    "paid": paid,  # Преобразуем в bool
                     "settings": settings_data.settings if settings_data else '{}'
                 }
             )
@@ -82,7 +102,7 @@ class NewPluginView(APIView):
             Plugin.objects.create(
                 internal_id=plugin_data['internal_id'],
                 name=plugin_data['name'],
-                description=plugin_data['description'],
+                # description=plugin_data['description'],  # убрать
                 base_settings=plugin_data['base_settings'],
                 is_active=plugin_data['is_active'],
             )
@@ -102,15 +122,20 @@ class UpdatePluginView(APIView):
         if serializer.is_valid():
             plugin_data = serializer.validated_data
 
+            internal_id = serializer.validated_data["internal_id"]
+            project_id = serializer.validated_data["project_id"]
+            # user_hash = serializer.validated_data["user_hash"]
+            settings = serializer.validated_data["settings"]
+
             # проверяем есть ли плагин
             plugin = Plugin.get_by_internal_id(plugin_data['internal_id'])
             if not plugin:
                 return Response({'error': 'plugin not found'}, status=status.HTTP_400_BAD_REQUEST)
 
             PluginSettings.update_plugin_settings(
-                internal_id=plugin_data['internal_id'],
-                user_hash=plugin_data['user_hash'],
-                settings=plugin_data['settings'],
+                internal_id=internal_id,
+                project_id=project_id,
+                settings=settings,
             )
             return Response({"message": "Плагин успешно обновлён"}, status=status.HTTP_200_OK)
 
@@ -127,22 +152,23 @@ class AddUserView(APIView):
         if serializer.is_valid():
             user_data = serializer.validated_data
 
+            email: str = user_data['email']
             user_hash: str = user_data['user_hash']
             user_plugins: list[dict] = user_data['plugins']
 
             # создаём пользователя если ещё нет
-            user = User.get_by_hash(user_hash=user_hash)
+            user = User.get_by_email(email=email)
             if not user:
-                User.add_user(user_hash=user_hash)
+                user = User.add_user(email=email, plugin_hash=user_hash)
 
             error_list = []
             for new_plugin in user_plugins:
                 try:
                     plugin = Plugin.get_by_internal_id(new_plugin['internal_id'])
                     Subscription.add_sub_api(
-                        user_hash=user_hash,
+                        user_hash=user.plugin_hash,
                         plugin_internal_id=plugin.internal_id,
-                        is_corporate=False,  # спросить про индивидуальную и корпоративную
+                        is_corporate=False,
                         end_sub_time=parse_datetime(new_plugin['end_date'])
                     )
                 except Exception as e:

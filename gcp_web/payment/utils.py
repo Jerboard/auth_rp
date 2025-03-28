@@ -13,12 +13,12 @@ logger = logging.getLogger(__name__)
 
 # создаём уведомления для каждого напоминания
 def create_notifications(user_id: int, payment_id: int, end_date: datetime):  # не удалять end_date
-    end_date = datetime.now() + timedelta(minutes=6)
+    # end_date = datetime.now() + timedelta(minutes=6)
     days_map = (5, 3, 1, 0)
     counter = 0
     for key in NoticeKey:
-        # run_time = end_date - timedelta(days=days_map[counter])
-        run_time = end_date - timedelta(minutes=days_map[counter])
+        run_time = end_date - timedelta(days=days_map[counter])
+        # run_time = end_date - timedelta(minutes=days_map[counter])
         # logger.warning(f'>> {run_time}')
         counter += 1
 

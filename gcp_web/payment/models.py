@@ -9,12 +9,13 @@ from enums import UserStatus
 
 class User(models.Model):
 
-    class AnonymousUser:
-        user_id = random.randint(100000000000000000, 999999999999999999)
-        full_name = 'not_tg'
-        username = 'not_tg'
+    # class AnonymousUser:
+    #     user_id = random.randint(100000000000000000, 999999999999999999)
+    #     full_name = 'not_tg'
+    #     username = 'not_tg'
 
-    user_id = models.BigIntegerField(primary_key=True, verbose_name="ID пользователя")
+    id = models.AutoField(primary_key=True, verbose_name="ID")
+    user_id = models.BigIntegerField(verbose_name="ID Телеграм", null=True, blank=True)
     first_visit = models.DateTimeField(auto_now_add=True, verbose_name="Первый визит")
     last_visit = models.DateTimeField(auto_now=True, verbose_name="Последний визит")
     last_check_time = models.DateTimeField(null=True, blank=True, verbose_name="Время последней проверки")
@@ -23,6 +24,7 @@ class User(models.Model):
     phone = models.CharField(max_length=255, null=True, blank=True, verbose_name="Телефон")
     email = models.CharField(max_length=255, null=True, blank=True, verbose_name="Почта")
     is_sub = models.BooleanField(default=False, verbose_name="Подписка активна")
+    is_tg_user = models.BooleanField(default=True, verbose_name="Пользователь телеграм")
     plugin_hash = models.CharField(max_length=255, null=True, blank=True, verbose_name="Хеш плагина")
 
     objects: models.Manager = models.Manager()
@@ -45,14 +47,18 @@ class User(models.Model):
         return cls.objects.filter(plugin_hash=user_hash).first()
 
     @classmethod
-    def add_user(cls, user_hash: str) -> None:
-        user = cls.AnonymousUser()
-        cls.objects.create(
-            user_id=user.user_id,
-            full_name=user.full_name,
-            username=user.username,
-            plugin_hash=user_hash,
+    def get_by_email(cls, email: str) -> t.Optional[t.Self]:
+        return cls.objects.filter(plugin_hash=email).first()
+
+    @classmethod
+    def add_user(cls, email: str, plugin_hash: str) -> t.Self:
+        # user = cls.AnonymousUser()
+        user = cls.objects.create(
+            email=email,
+            plugin_hash=plugin_hash,
+            is_tg_user=False
         )
+        return user
 
 
 class Plugin(models.Model):
@@ -88,7 +94,6 @@ class Tariff(models.Model):
     plugin = models.ForeignKey(Plugin, on_delete=models.CASCADE, related_name="tariffs", verbose_name="Плагин")
     name = models.CharField(max_length=255, verbose_name="Название тарифа")
     price = models.IntegerField(verbose_name="Цена")
-    # duration = models.IntegerField(verbose_name="Длительность (месяцы)")
     is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
     is_active = models.BooleanField(default=True, verbose_name="Активен")
 
@@ -147,7 +152,7 @@ class Subscription(models.Model):
     id = models.BigAutoField(primary_key=True, verbose_name="ID оплаты")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
-    user_hash = models.CharField(max_length=255, verbose_name="Пользователь")
+    user_hash = models.CharField(max_length=255, verbose_name="Пользователь", )
     # plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
     plugin_internal_id = models.CharField(max_length=255, verbose_name="Плагин")
     is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
@@ -172,7 +177,6 @@ class Subscription(models.Model):
     @classmethod
     def get_sub_internal(cls, user_hash: str, plugin_internal_id: int) -> t.Optional[t.Self]:
         result = cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
-        return result if result else None
 
     @classmethod
     def get_sub_by_id(cls, sub_id: int) -> t.Optional[t.Self]:
