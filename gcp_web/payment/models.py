@@ -67,7 +67,7 @@ class Plugin(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     name = models.CharField(max_length=255, verbose_name="Название")
-    description = models.TextField(null=True, blank=True, verbose_name="Описание")
+    # description = models.TextField(null=True, blank=True, verbose_name="Описание")
     base_settings = models.TextField(null=True, blank=True, verbose_name="Базовые настройки")
     is_active = models.BooleanField(default=True, verbose_name="Активен")
 

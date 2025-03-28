@@ -2,9 +2,10 @@ import requests
 
 # from gcp_web.settings import USER_BEARER, ADMIN_BEARER
 
-BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
+# BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
+BASE_URL = "http://195.133.73.38/api/v1/"  # Замени на актуальный адрес сервера
 USER_BEARER = '1'
-ADMIN_BEARER = '1'
+ADMIN_BEARER = 'e60b2eaf25f957bd409d7a24aca0c060aabbe1dc12dceb8c4dd8e982f71de770'
 
 
 # 1️⃣ Тест для получения настроек плагина (GET-запрос)
