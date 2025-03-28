@@ -12,7 +12,7 @@ from . import Plugin, Subscription
 class PluginSubRow(t.Protocol):
     plugin_id: int
     name: str
-    description: str
+    # description: str
     is_corporate: bool
     end_sub_time: datetime
 
@@ -28,7 +28,7 @@ async def get_plugins_with_subscriptions(user_hash: str) -> tuple[PluginSubRow]:
         sa.select(
             Plugin.id.label('plugin_id'),
             Plugin.name,
-            Plugin.description,
+            # Plugin.description,
             sub_alias.is_corporate,
             sub_alias.end_sub_time
         )
