@@ -39,7 +39,8 @@ def check_token(request: Request, is_admin: bool = False):
 
 # 1️⃣ Получение настроек
 class GetSettingView(APIView):
-    def post(self, request: Request):
+    # def post(self, request: Request):
+    def get(self, request: Request):
         if not check_token(request=request):
             return Response({"error": "Неверный токен"}, status=status.HTTP_403_FORBIDDEN)
 
