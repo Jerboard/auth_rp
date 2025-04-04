@@ -12,14 +12,14 @@ class Tariff(Base):
     __tablename__ = "tariffs"
 
     id: Mapped[int] = mapped_column(sa.BigInteger, primary_key=True, autoincrement=True)
-    created_at: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
-    updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
+    created_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
+    updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
     plugin_id: Mapped[int] = mapped_column(sa.Integer)
     name: Mapped[str] = mapped_column(sa.String)
     price: Mapped[float] = mapped_column(sa.Integer)
     # duration: Mapped[int] = mapped_column(sa.Integer)
-    is_corporate: Mapped[bool] = mapped_column(sa.Boolean, default=False)
-    is_active: Mapped[bool] = mapped_column(sa.Boolean, default=True)
+    is_corporate: Mapped[bool] = mapped_column(sa.Boolean, server_default=sa.false())
+    is_active: Mapped[bool] = mapped_column(sa.Boolean, server_default=sa.true())
 
     @classmethod
     async def get_plugin_tariffs(cls, plugin_id: int) -> t.Optional[list[t.Self]]:

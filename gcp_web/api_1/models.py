@@ -36,7 +36,8 @@ class PluginSettings(models.Model):
             if plugin:
                 settings = plugin.base_settings
             else:
-                raise Http404(f"Плагин с internal_id={plugin_internal_id} не найден")
+                # raise Http404(f"Плагин с internal_id={plugin_internal_id} не найден")
+                return None
 
         result = cls.objects.create(
             plugin_internal_id=plugin_internal_id,
@@ -55,10 +56,7 @@ class PluginSettings(models.Model):
             return result
 
         else:
-            try:
-                return cls._create_new_setting(user_hash=project_id, plugin_internal_id=internal_id)
-            except Exception as e:
-                logger.warning(e)
+            return cls._create_new_setting(project_id=project_id, plugin_internal_id=internal_id)
 
     # обновляет настройки плагина для пользователя
     @classmethod

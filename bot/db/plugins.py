@@ -12,8 +12,8 @@ class Plugin(Base):
     __tablename__ = "plugins"
 
     id: Mapped[int] = mapped_column(sa.BigInteger, primary_key=True, autoincrement=True)
-    created_at: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
-    updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
+    created_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
+    updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
     internal_id: Mapped[str] = mapped_column(sa.String, unique=True)
     name: Mapped[str] = mapped_column(sa.String)
     # description: Mapped[str] = mapped_column(sa.Text, nullable=True)

@@ -14,15 +14,15 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(sa.BigInteger, unique=True, nullable=True)
-    first_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
-    last_visit: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
+    first_visit: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
+    last_visit: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
     last_check_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
     full_name: Mapped[str] = mapped_column(sa.String)
     username: Mapped[str] = mapped_column(sa.String, nullable=True)
     phone: Mapped[str] = mapped_column(sa.String, nullable=True)
     email: Mapped[str] = mapped_column(sa.String, nullable=True)
-    is_sub: Mapped[bool] = mapped_column(sa.Boolean, default=False)
-    is_tg_user: Mapped[bool] = mapped_column(sa.Boolean, default=True)
+    is_sub: Mapped[bool] = mapped_column(sa.Boolean, server_default=sa.false())
+    is_tg_user: Mapped[bool] = mapped_column(sa.Boolean, server_default=sa.true())
     plugin_hash: Mapped[str] = mapped_column(sa.String(), unique=True, nullable=True)
 
     @classmethod

@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework import status
 from django.utils.dateparse import parse_datetime
+from django.db.utils import IntegrityError
 from datetime import datetime
 
 import logging
@@ -49,8 +50,9 @@ class GetSettingView(APIView):
 
             internal_id = serializer.validated_data["internal_id"]
             user_hash = serializer.validated_data["user_hash"]
-            email = serializer.validated_data["email"]
-            project_id = serializer.validated_data["project_id"]
+            email = serializer.validated_data["email"] or None
+            # project_id = serializer.validated_data["project_id"]
+            project_id = request.get_host()
 
             # проверка пользователя
             user = User.get_by_hash(user_hash=user_hash)
@@ -65,23 +67,25 @@ class GetSettingView(APIView):
             if not user.is_sub and user.is_tg_user:
                 return Response({'error': 'access is closed'}, status=status.HTTP_400_BAD_REQUEST)
 
-            # подтягиваем данные
+            # подтягиваем данные, если нет плагина возвращает ошибку
             settings_data = PluginSettings.get_plugin_settings(internal_id=internal_id, project_id=project_id)
-            subscribe = Subscription.get_sub_internal(plugin_internal_id=internal_id, user_hash=user_hash)
+            if not settings_data:
+                return Response({'error': 'Плагин не найден'}, status=status.HTTP_400_BAD_REQUEST)
+            subscribe = Subscription.get_sub_internal(plugin_internal_id=internal_id, user_hash=user_hash or email)
 
             # проверяем тип подписки
             paid = False
             # если подписка корпоративная то оплачена
-            if subscribe.is_corporate:
+            if subscribe and subscribe.is_corporate:
                 paid = True
 
             # если емаил пользователя совпадает с емейлом оплатившего подписку
-            elif subscribe and email == user.email:
+            elif subscribe and email and email == user.email:
                 paid = True
 
             return Response(
                 {
-                    "paid": paid,  # Преобразуем в bool
+                    "paid": paid,
                     "settings": settings_data.settings if settings_data else '{}'
                 }
             )
@@ -100,13 +104,22 @@ class NewPluginView(APIView):
         if serializer.is_valid():
             plugin_data = serializer.validated_data
 
-            Plugin.objects.create(
-                internal_id=plugin_data['internal_id'],
-                name=plugin_data['name'],
-                # description=plugin_data['description'],  # убрать
-                base_settings=plugin_data['base_settings'],
-                is_active=plugin_data['is_active'],
-            )
+            try:
+                Plugin.objects.create(
+                    internal_id=plugin_data['internal_id'],
+                    name=plugin_data['name'],
+                    base_settings=plugin_data['base_settings'],
+                    is_active=plugin_data['is_active'],
+                )
+            except IntegrityError as e:
+                plugin = Plugin.get_by_internal_id(plugin_data['internal_id'])
+                plugin.name = plugin_data['name']
+                plugin.base_settings = plugin_data['base_settings']
+                plugin.is_active = plugin_data['is_active']
+                plugin.save()
+
+            except Exception as e:
+                return Response({'error': f'{e}'}, status=status.HTTP_400_BAD_REQUEST)
 
             return Response({"message": "Плагин успешно создан"}, status=status.HTTP_201_CREATED)
 
@@ -154,13 +167,13 @@ class AddUserView(APIView):
             user_data = serializer.validated_data
 
             email: str = user_data['email']
-            user_hash: str = user_data['user_hash']
+            # user_hash: str = user_data['user_hash']
             user_plugins: list[dict] = user_data['plugins']
 
             # создаём пользователя если ещё нет
             user = User.get_by_email(email=email)
             if not user:
-                user = User.add_user(email=email, plugin_hash=user_hash)
+                user = User.add_user(email=email)
 
             error_list = []
             for new_plugin in user_plugins:

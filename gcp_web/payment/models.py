@@ -48,14 +48,14 @@ class User(models.Model):
 
     @classmethod
     def get_by_email(cls, email: str) -> t.Optional[t.Self]:
-        return cls.objects.filter(plugin_hash=email).first()
+        return cls.objects.filter(email=email).first()
 
     @classmethod
-    def add_user(cls, email: str, plugin_hash: str) -> t.Self:
+    def add_user(cls, email: str) -> t.Self:
         # user = cls.AnonymousUser()
         user = cls.objects.create(
             email=email,
-            plugin_hash=plugin_hash,
+            plugin_hash=email,
             is_tg_user=False
         )
         return user

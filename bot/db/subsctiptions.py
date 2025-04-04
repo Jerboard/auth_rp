@@ -17,7 +17,7 @@ class Subscription(Base):
     end_sub_time: Mapped[datetime] = mapped_column(sa.DateTime)
 
     def __repr__(self):
-        return f"<{self.user_hash} {self.plugin_id} {self.end_sub_time}>"
+        return f"<{self.user_hash} {self.plugin_internal_id} {self.end_sub_time}>"
 
     # @classmethod
     # async def get_sub(cls, session, user_hash: str, plugin_id: int) -> t.Optional["Subscription"]:

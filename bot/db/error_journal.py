@@ -12,7 +12,7 @@ class ErrorJournal(Base):
     __tablename__ = "error_journal"
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
-    created_at: Mapped[datetime] = mapped_column(sa.DateTime(), default=datetime.now())
+    created_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
     user_id: Mapped[int] = mapped_column(sa.BigInteger, nullable=True)
     traceback: Mapped[str] = mapped_column(sa.Text, nullable=True)
     message: Mapped[str] = mapped_column(sa.Text, nullable=True)
