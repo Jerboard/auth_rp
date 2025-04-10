@@ -112,7 +112,9 @@ async def sent_pay_link_msg(user_id: int, tariff_id: int, duration: int, state: 
         amount=amount,
     )
 
-    await bot.send_message(chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_pay_url_kb(url))
+    await bot.send_message(
+        chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_pay_url_kb(url)
+    )
 
 
 # отправляет просьбу отправить почту
@@ -145,4 +147,6 @@ async def send_user_settings_msg(user_id: int):
         phone=user.phone,
         email=user.email,
     )
-    await bot.send_message(chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_edit_user_data_kb())
+    await bot.send_message(
+        chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_edit_user_data_kb()
+    )

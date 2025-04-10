@@ -28,6 +28,12 @@ class TariffType(str, Enum):
     CORPORATE = 'corporate'
 
 
+# Типы тарифов
+class SubType(str, Enum):
+    FREE = 'free'
+    PAID = 'paid'
+
+
 # Ключи словарей
 class Key(str, Enum):
     END_SUB = 'end_sub'

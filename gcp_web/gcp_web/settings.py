@@ -155,7 +155,7 @@ USE_I18N = True
 USE_TZ = False
 
 DATETIME_FORMAT = '%H:%M %d.%m.%Y'
-DATETIME_FORMAT_ISO = '"%Y-%m-%dT%H:%M:%SZ"'
+DATETIME_FORMAT_ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

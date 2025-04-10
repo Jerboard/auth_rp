@@ -1,31 +1,25 @@
-from django.db import models
+from django.db import models, IntegrityError
 from datetime import datetime
 
 import typing as t
-import random
+import uuid
 
 from enums import UserStatus
 
 
 class User(models.Model):
-
-    # class AnonymousUser:
-    #     user_id = random.randint(100000000000000000, 999999999999999999)
-    #     full_name = 'not_tg'
-    #     username = 'not_tg'
-
     id = models.AutoField(primary_key=True, verbose_name="ID")
     user_id = models.BigIntegerField(verbose_name="ID Телеграм", null=True, blank=True)
-    first_visit = models.DateTimeField(auto_now_add=True, verbose_name="Первый визит")
-    last_visit = models.DateTimeField(auto_now=True, verbose_name="Последний визит")
+    first_visit = models.DateTimeField(auto_now_add=True, verbose_name="Первый визит", null=True, blank=True)
+    last_visit = models.DateTimeField(auto_now=True, verbose_name="Последний визит", null=True, blank=True)
     last_check_time = models.DateTimeField(null=True, blank=True, verbose_name="Время последней проверки")
-    full_name = models.CharField(max_length=255, verbose_name="Полное имя")
+    full_name = models.CharField(max_length=255, verbose_name="Полное имя", null=True, blank=True)
     username = models.CharField(max_length=255, null=True, blank=True, verbose_name="Имя пользователя")
     phone = models.CharField(max_length=255, null=True, blank=True, verbose_name="Телефон")
-    email = models.CharField(max_length=255, null=True, blank=True, verbose_name="Почта")
+    plugin_hash = models.CharField(max_length=255, unique=True, verbose_name="Хеш плагина")
+    bind_hash = models.CharField(max_length=255, unique=True, verbose_name="Хеш bind")
     is_sub = models.BooleanField(default=False, verbose_name="Подписка активна")
     is_tg_user = models.BooleanField(default=True, verbose_name="Пользователь телеграм")
-    plugin_hash = models.CharField(max_length=255, null=True, blank=True, verbose_name="Хеш плагина")
 
     objects: models.Manager = models.Manager()
 
@@ -47,27 +41,106 @@ class User(models.Model):
         return cls.objects.filter(plugin_hash=user_hash).first()
 
     @classmethod
-    def get_by_email(cls, email: str) -> t.Optional[t.Self]:
-        return cls.objects.filter(email=email).first()
+    def get_by_bind_hash(cls, bind_hash: str) -> t.Optional[t.Self]:
+        return cls.objects.filter(plugin_hash=bind_hash).first()
+
+    # @classmethod
+    # def get_by_email(cls, email: str) -> t.Optional[t.Self]:
+    #     return cls.objects.filter(email=email).first()
+    #
+    # @classmethod
+    # def get_by_gc(cls, gc_id: int) -> t.Optional[t.Self]:
+    #     return cls.objects.filter(gc_id=gc_id).first()
 
     @classmethod
-    def add_user(cls, email: str) -> t.Self:
-        # user = cls.AnonymousUser()
+    def _get_hash(cls) -> str:
+        return uuid.uuid4().hex[:16]
+
+    @classmethod
+    def add_user(cls, plugin_hash: str = None) -> t.Self:
         user = cls.objects.create(
-            email=email,
-            plugin_hash=email,
-            is_tg_user=False
+            is_tg_user=False,
+            plugin_hash=plugin_hash or cls._get_hash(),
+            user_hash=cls._get_hash(),
         )
         return user
 
 
+class UserEmail(models.Model):
+    id = models.AutoField(primary_key=True, verbose_name="ID")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Создана")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email", verbose_name="Пользователь")
+    email = models.EmailField(unique=True)
+
+    objects: models.Manager = models.Manager()
+
+    class Meta:
+        db_table = "users_emails"
+        managed = False
+        verbose_name = "Почта пользователей"
+        verbose_name_plural = "Почты пользователей"
+
+    @classmethod
+    def add(cls, user: User, email: str) -> None:
+        try:
+            cls.objects.create(user=user, email=email)
+        except IntegrityError:
+            pass
+
+    @classmethod
+    def get_user(cls, email: str) -> t.Optional[User]:
+        result = cls.objects.select_related('user').filter(email=email).first()
+        return result.user if result else None
+
+    @classmethod
+    def get_emil(cls, user: User) -> t.Optional[str]:
+        result = cls.objects.filter(user=user).first()
+        return result.email if result else None
+
+
+class UserGetCourse(models.Model):
+    id = models.AutoField(primary_key=True, verbose_name="ID")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Создана")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="gc", verbose_name="Пользователь")
+    gc_id = models.BigIntegerField(verbose_name="ID", unique=True)
+
+    objects: models.Manager = models.Manager()
+
+    class Meta:
+        db_table = "users_gc"
+        managed = False
+        verbose_name = "ID GetCourse"
+        verbose_name_plural = "ID GetCourse"
+
+    @classmethod
+    def add(cls, user: User, gc_id: int) -> None:
+        try:
+            cls.objects.create(user=user, gc_id=gc_id)
+        except IntegrityError:
+            pass
+
+    @classmethod
+    def get_user(cls, gc_id: int) -> t.Optional[User]:
+        result = cls.objects.select_related('user').filter(gc_id=gc_id).first()
+        return result.user if result else None
+
+    @classmethod
+    def get_gc_id(cls, user: User) -> t.Optional[int]:
+        result = cls.objects.filter(user=user).first()
+        return result.gc_id if result else None
+
+    @classmethod
+    def get_user_ids(cls, user: User) -> list[int]:
+        results = cls.objects.filter(user=user).all()
+        return [result.gc_id for result in results] if results else []
+
+
 class Plugin(models.Model):
     id = models.BigAutoField(primary_key=True, verbose_name="ID плагина")
-    internal_id = models.CharField(max_length=255, unique=True, verbose_name="Внешний ID")
+    internal_id = models.BigIntegerField(max_length=255, unique=True, verbose_name="Внешний ID")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     name = models.CharField(max_length=255, verbose_name="Название")
-    # description = models.TextField(null=True, blank=True, verbose_name="Описание")
     base_settings = models.TextField(null=True, blank=True, verbose_name="Базовые настройки")
     is_active = models.BooleanField(default=True, verbose_name="Активен")
 
@@ -85,6 +158,10 @@ class Plugin(models.Model):
     @classmethod
     def get_by_internal_id(cls, internal_id: str) -> t.Optional[t.Self]:
         return cls.objects.filter(internal_id=internal_id).first()
+
+    @classmethod
+    def get_all_plugins(cls) -> list[t.Self]:
+        return cls.objects.filter(is_active=True).all()
 
 
 class Tariff(models.Model):
@@ -152,9 +229,10 @@ class Subscription(models.Model):
     id = models.BigAutoField(primary_key=True, verbose_name="ID оплаты")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
-    user_hash = models.CharField(max_length=255, verbose_name="Пользователь", )
-    # plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
+    user_hash = models.CharField(max_length=255, verbose_name="Хеш пользователя", )
+    plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
     plugin_internal_id = models.CharField(max_length=255, verbose_name="Плагин")
+    paid_email = models.EmailField(verbose_name="Почта оплаты")
     is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
     end_sub_time = models.DateTimeField(verbose_name="Конец подписки")
 
@@ -170,34 +248,47 @@ class Subscription(models.Model):
         return f"{self.user_hash} {self.plugin_internal_id}"
 
     @classmethod
-    def get_sub(cls, user_hash: str, plugin_id: int) -> t.Optional[t.Self]:
-        result = cls.objects.filter(user_hash=user_hash, plugin_id=plugin_id).first()
-        return result if result else None
+    def get_user_sub(cls, user_hash: str) -> list[t.Self]:
+        return cls.objects.filter(user_hash=user_hash).all()
 
     @classmethod
     def get_sub_internal(cls, user_hash: str, plugin_internal_id: int) -> t.Optional[t.Self]:
-        result = cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
+        return cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
 
     @classmethod
     def get_sub_by_id(cls, sub_id: int) -> t.Optional[t.Self]:
-        result = cls.objects.filter(id=sub_id).first()
-        return result if result else None
+        return cls.objects.filter(id=sub_id).first()
 
     # создаёт запись, если не существует или обновляет срок подписки
     @classmethod
-    def add_sub_api(cls, user_hash: str, plugin_internal_id: str, is_corporate: bool, end_sub_time: datetime) -> None:
-        result = cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
-        if result:
-            result.end_sub_time = end_sub_time
-            result.save()
+    def add_sub_api(
+            cls,
+            user_hash: str,
+            email: str,
+            plugin_internal_id: str,
+            is_corporate: bool,
+            end_sub_time: datetime
+    ) -> int:
+        sub = cls.objects.filter(user_hash=user_hash, plugin_internal_id=plugin_internal_id).first()
+        if sub:
+            sub.end_sub_time = end_sub_time
+            sub.save()
 
         else:
-            cls.objects.create(
+            sub = cls.objects.create(
                 user_hash=user_hash,
                 plugin_internal_id=plugin_internal_id,
                 is_corporate=is_corporate,
                 end_sub_time=end_sub_time,
+                paid_email=email,
             )
+        return sub.id
+
+    # удаляет покетом ошибочные записи
+    @classmethod
+    def del_error_subs(cls, id_list: list[int]) -> None:
+        for sub_id in id_list:
+            cls.objects.delete(id=sub_id)
 
 
 class ErrorJournal(models.Model):

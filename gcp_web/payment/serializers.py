@@ -9,7 +9,7 @@ class PaymentSerializer(serializers.Serializer):
     sum = serializers.IntegerField(required=False)
     currency = serializers.CharField(required=False)
     customer_phone = serializers.CharField(required=False)
-    customer_email = serializers.CharField(required=False)
+    customer_email = serializers.CharField()
     customer_extra = serializers.CharField(required=False)
     payment_type = serializers.CharField()
     commission = serializers.FloatField(required=False)

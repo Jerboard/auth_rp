@@ -3,11 +3,15 @@ from rest_framework import serializers
 from .models import PluginSettings  # Импортируем модель
 
 
+# GET /get-config?projectId=Number&projectDomains=Array&userId=Number&userEmail=String&bindHash=String
 class GetSettingSerializer(serializers.Serializer):
-    internal_id = serializers.CharField(max_length=255)
-    user_hash = serializers.CharField(max_length=255, required=False, default=None)
-    email = serializers.CharField(max_length=255)
-    # project_id = serializers.CharField(max_length=255)
+    projectId = serializers.IntegerField()
+    projectDomains = serializers.ListField(
+        child=serializers.CharField(max_length=255)
+    )
+    userId = serializers.IntegerField(required=False, default=None)
+    userEmail = serializers.EmailField(required=False, default=None)
+    bindHash = serializers.CharField(max_length=255, required=False, default=None)
 
 
 class NewPluginSerializer(serializers.Serializer):
@@ -15,17 +19,25 @@ class NewPluginSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255)
     is_active = serializers.BooleanField()
     base_settings = serializers.JSONField()
+    tariffs = serializers.ListField(
+        child=serializers.DictField(),
+        required=False,
+        default=[]
+    )
 
 
+# POST /update-plugin?projectId=Number&pluginId=Number&settings=Object
 class UpdatePluginSerializer(serializers.Serializer):
-    internal_id = serializers.CharField(max_length=255)
-    project_id = serializers.CharField(max_length=255)
+    projectId = serializers.IntegerField()
+    pluginId = serializers.IntegerField()
     settings = serializers.JSONField()
 
 
+# POST /add-user?userEmail=String&userHash=String&tgId=String&plugins=Object
 class AddUserSerializer(serializers.Serializer):
-    email = serializers.CharField(max_length=255)
-    # user_hash = serializers.CharField(max_length=255)
+    userEmail = serializers.EmailField(max_length=255)
+    userHash = serializers.CharField(max_length=255)
+    tg_id = serializers.IntegerField(required=False)
     plugins = serializers.ListField(
         child=serializers.DictField()
     )

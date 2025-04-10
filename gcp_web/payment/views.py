@@ -26,6 +26,7 @@ class PaymentView(APIView):
 
         data = serializer.validated_data
         user_id = data["_param_user"]
+        email = data["customer_email"]
         tariff_id = data["_param_tariff"]
         order_num = data["order_num"]
         order_id = data["order_id"]
@@ -75,7 +76,8 @@ class PaymentView(APIView):
                     user_hash=user.plugin_hash,
                     plugin_internal_id=tariff.plugin.internal_id,
                     is_corporate=tariff.is_corporate,
-                    end_sub_time=end_subscribe_time
+                    end_sub_time=end_subscribe_time,
+                    paid_email=email
                 )
 
             # ✅ Ставим напоминания и таймер отмены подписки

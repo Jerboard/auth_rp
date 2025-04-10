@@ -13,20 +13,54 @@ from data import texts_dict
 from enums import CB, MenuCommand
 
 
-# Команда старт
-@dp.message(CommandStart())
+@dp.message(CommandStart(deep_link=True))
 async def com_start(msg: Message, state: FSMContext):
     await state.clear()
 
-    # добавляем или обновляем данные пользователя
-    await User.add(user_id=msg.from_user.id, full_name=msg.from_user.full_name, username=msg.from_user.username)
+    bind_hash = msg.text.split(maxsplit=1)[1] if len(msg.text.split()) > 1 else None
 
-    # проверяем подписку
+    if bind_hash:
+        user_by_tg = await User.get_by_id(msg.from_user.id)
+        user_by_bind = await User.get_by_bind_hash(bind_hash)
+
+        if not user_by_bind and not user_by_tg:
+            # ➕ Создаём нового пользователя по bind_hash
+            await User.add_by_bind(
+                bind_hash=bind_hash,
+                user_id=msg.from_user.id,
+                full_name=msg.from_user.full_name,
+                username=msg.from_user.username
+            )
+
+        elif user_by_bind and not user_by_tg:
+            # 🔄 Обновляем bind-пользователя, добавляя к нему user_id
+            await User.update(
+                user_id=user_by_bind.id,
+                by_pk=True,
+                tg_id=msg.from_user.id,
+                full_name=msg.from_user.full_name,
+                username=msg.from_user.username
+            )
+
+        elif not user_by_bind and user_by_tg:
+            # 🔄 Обновляем tg-пользователя, добавляя к нему bind_hash
+            await msg.answer("⚠️ Хеш не найден")
+            # return
+
+        elif user_by_bind and user_by_tg:
+            if user_by_bind.id == user_by_tg.id:
+                # ✅ Всё ок, ничего не делаем
+                pass
+            else:
+                # ⚠️ Конфликт: bind уже связан с другим user
+                await msg.answer("⚠️ Этот код уже привязан к другому аккаунту.")
+                # return
+
+    # Проверка подписки
     is_sub = await ut.check_subscribe(msg.from_user.id)
 
     if is_sub:
         await ut.sent_main_msg(msg.from_user.id)
-
     else:
         await ut.send_subscribe_msg(msg.from_user.id)
 
@@ -39,7 +73,7 @@ async def check_subscribe(cb: CallbackQuery, state: FSMContext):
 
     if is_sub:
         # Заменяем сообщение
-        await cb.message.edit_text('Видим вашу подписку, сейчас отправим инструкцию...')  #  перенести
+        await cb.message.edit_text('Видим вашу подписку, сейчас отправим инструкцию...')  # перенести
         # ждём 5 секунд
         await asyncio.sleep(5)
 
