@@ -11,7 +11,7 @@ import logging
 
 from gcp_web.settings import USER_BEARER, ADMIN_BEARER, DEBUG, DATETIME_FORMAT_ISO
 from payment.models import Subscription, Plugin, User, UserEmail, UserGetCourse, Tariff
-from .models import PluginSettings
+from .models import PluginSettings, JournalConfigRequest
 from .utils import get_sub_type, hand_user
 from .serializers import (
     GetSettingSerializer,
@@ -50,7 +50,10 @@ class GetSettingView(APIView):
 
         serializer = GetSettingSerializer(data=request.GET)
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            response = serializer.errors
+            JournalConfigRequest.add(user=None, request=request.GET, response=response)
+
+            return Response(response, status=status.HTTP_400_BAD_REQUEST)
 
         # получаем переменные
         project_id = serializer.validated_data["projectId"]
@@ -122,18 +125,17 @@ class GetSettingView(APIView):
         if user_dict:
             user_dict['plugins'] = user_subscriptions
 
-        return Response(
-            {
+        response = {
                 'project': {
                     'id': project_id,
                     'domains': project_domains,
                     'plugins': plugins_settings,
                 },
                 'user': user_dict
-
             }
 
-        )
+        JournalConfigRequest.add(user=user, request=request.GET, response=response)
+        return Response(response)
 
 
 # 2️⃣ Новый плагин
@@ -148,10 +150,10 @@ class NewPluginView(APIView):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         data = serializer.validated_data
-        internal_id = data['internal_id']
+        internal_id = data['pluginId']
         name = data['name']
-        base_settings = data['base_settings']
-        is_active = data['is_active']
+        base_settings = data['baseSettings']
+        is_active = data['isActive']
         tariffs = data['tariffs']
 
         try:
@@ -224,27 +226,6 @@ class UpdatePluginView(APIView):
         }, status=status.HTTP_400_BAD_REQUEST)
 
 
-'''
-⚙️ При изменении настроек плагина в панели
-
-POST /update-plugin?projectId=Number&pluginId=Number&settings=Object
-
-Ответ в случае успеха
-{
-  status: Number,
-  message: String,
-  data: Object,
-}
-
-Ответ в случае ошибки
-{
-  status: Number,
-  message: String,
-  errors: Array,
-  data: Object,
-'''
-
-
 # 4️⃣ Добавление пользователя с подписками
 class AddUserView(APIView):
     def post(self, request: Request):
@@ -253,25 +234,28 @@ class AddUserView(APIView):
 
         serializer = AddUserSerializer(data=request.data)
         if serializer.is_valid():
-            user_data = serializer.validated_data
-
-            email: str = user_data['userEmail']
-            user_hash: str = user_data['userHash']
-            user_plugins: list[dict] = user_data['plugins']
 
             try:
                 with transaction.atomic():
-                    user = User.add_user(plugin_hash=user_hash)
+                    user_data = serializer.validated_data
+
+                    email: str = user_data['userEmail']
+                    user_hash: str = user_data['userHash']
+                    tg_id: int = user_data['tgId']
+                    user_plugins: list[dict] = user_data['plugins']
+
+                    user = User.add_user(plugin_hash=user_hash, tg_id=tg_id)
                     UserEmail.add(user, email)
 
                     for new_plugin in user_plugins:
-                        plugin = Plugin.get_by_internal_id(new_plugin['internal_id'])
+                        plugin = Plugin.get_by_internal_id(new_plugin['pluginId'])
                         Subscription.add_sub_api(
                             user_hash=user_hash,
                             email=email,
+                            plugin_id=plugin.id,
                             plugin_internal_id=plugin.internal_id,
                             is_corporate=False,
-                            end_sub_time=parse_datetime(new_plugin['end_date'])
+                            end_sub_time=parse_datetime(new_plugin['endDate'])
                         )
 
                 return Response({"message": "Пользователь успешно добавлен"}, status=status.HTTP_201_CREATED)

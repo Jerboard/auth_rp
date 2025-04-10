@@ -57,11 +57,12 @@ class User(models.Model):
         return uuid.uuid4().hex[:16]
 
     @classmethod
-    def add_user(cls, plugin_hash: str = None) -> t.Self:
+    def add_user(cls, plugin_hash: str = None, tg_id: int = None) -> t.Self:
         user = cls.objects.create(
             is_tg_user=False,
+            user_id=tg_id,
             plugin_hash=plugin_hash or cls._get_hash(),
-            user_hash=cls._get_hash(),
+            bind_hash=cls._get_hash(),
         )
         return user
 
@@ -102,7 +103,7 @@ class UserGetCourse(models.Model):
     id = models.AutoField(primary_key=True, verbose_name="ID")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Создана")
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="gc", verbose_name="Пользователь")
-    gc_id = models.BigIntegerField(verbose_name="ID", unique=True)
+    gc_id = models.BigIntegerField(verbose_name="ID Геткурс", unique=True)
 
     objects: models.Manager = models.Manager()
 
@@ -137,7 +138,7 @@ class UserGetCourse(models.Model):
 
 class Plugin(models.Model):
     id = models.BigAutoField(primary_key=True, verbose_name="ID плагина")
-    internal_id = models.BigIntegerField(max_length=255, unique=True, verbose_name="Внешний ID")
+    internal_id = models.BigIntegerField(unique=True, verbose_name="Внешний ID")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     name = models.CharField(max_length=255, verbose_name="Название")
@@ -156,7 +157,7 @@ class Plugin(models.Model):
         return self.name
 
     @classmethod
-    def get_by_internal_id(cls, internal_id: str) -> t.Optional[t.Self]:
+    def get_by_internal_id(cls, internal_id: int) -> t.Optional[t.Self]:
         return cls.objects.filter(internal_id=internal_id).first()
 
     @classmethod
@@ -265,6 +266,7 @@ class Subscription(models.Model):
             cls,
             user_hash: str,
             email: str,
+            plugin_id: int,
             plugin_internal_id: str,
             is_corporate: bool,
             end_sub_time: datetime
@@ -277,6 +279,7 @@ class Subscription(models.Model):
         else:
             sub = cls.objects.create(
                 user_hash=user_hash,
+                plugin_id=plugin_id,
                 plugin_internal_id=plugin_internal_id,
                 is_corporate=is_corporate,
                 end_sub_time=end_sub_time,

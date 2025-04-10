@@ -1,17 +1,32 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 
-from .models import User, Tariff, Plugin, Payment, ErrorJournal
+from .models import User, Tariff, Plugin, Payment, ErrorJournal, UserEmail, UserGetCourse
+
+
+class UserEmailInline(TabularInline):  # 👈 Инлайн-редактирование емейлов внутри пользователей
+    model = UserEmail
+    fields = ("email", )
+    extra = 0
+    show_change_link = True
+
+
+class UserGCInline(TabularInline):  # 👈 Инлайн-редактирование емейлов внутри пользователей
+    model = UserGetCourse
+    fields = ("gc_id", )
+    extra = 0
+    show_change_link = True
 
 
 # ✅ Регистрация в админке
 @admin.register(User)
 class UserAdmin(ModelAdmin):
-    list_display = ("user_id", "full_name", "username", "is_sub", "first_visit", "last_visit")
-    list_filter = ("is_sub",)
-    search_fields = ("user_id", "full_name", "username")
+    list_display = ("user_id", "full_name", "username", "is_sub", "bind_hash", "last_visit")
+    list_filter = ("is_sub", "is_tg_user")
+    search_fields = ("user_id", "full_name", "username", "bind_hash")
     readonly_fields = ("first_visit", "last_visit", "last_check_time")
     ordering = ("-last_visit",)
+    inlines = [UserEmailInline, UserGCInline]
 
 
 @admin.register(Tariff)
@@ -31,10 +46,11 @@ class TariffInline(TabularInline):  # 👈 Инлайн-редактирован
 
 @admin.register(Plugin)
 class PluginAdmin(ModelAdmin):
-    list_display = ("name", "is_active", "created_at", "updated_at")
+    list_display = ("name", "internal_id", "is_active", "created_at", "updated_at")
     list_filter = ("is_active",)
-    search_fields = ("name",)
+    search_fields = ("name", "internal_id")
     ordering = ("-created_at",)
+    readonly_fields = ("created_at", "updated_at")
     inlines = [TariffInline]  # 👈 Встраиваем тарифы в плагины
 
 
@@ -43,6 +59,7 @@ class PaymentAdmin(ModelAdmin):
     list_display = ("user", "plugin", "tariff", "is_corporate", "price")
     list_filter = ("is_corporate",)
     search_fields = ("user", 'id', 'order_num')
+    readonly_fields = ("created_at", "updated_at")
     ordering = ("-created_at",)
 
 
@@ -54,11 +71,11 @@ class ErrorJournalAdmin(admin.ModelAdmin):
     ordering = ("-created_at",)
     readonly_fields = ("created_at", "user_id", "traceback", "message")
 
-    fieldsets = (
-        ("Основная информация", {
-            "fields": ("created_at", "user_id", "message", "traceback"),
-        }),
-        ("Дополнительно", {
-            "fields": ("comment",),
-        }),
-    )
+    # fieldsets = (
+    #     ("Основная информация", {
+    #         "fields": ("created_at", "user_id", "message", "traceback"),
+    #     }),
+    #     ("Дополнительно", {
+    #         "fields": ("comment",),
+    #     }),
+    # )

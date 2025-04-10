@@ -10,7 +10,6 @@ from .base import Base, begin_connection
 
 class Plugin(Base):
     __tablename__ = "plugins"
-    __table_args__ = {"extend_existing": True}
 
     id: Mapped[int] = mapped_column(sa.BigInteger, primary_key=True, autoincrement=True)
     internal_id: Mapped[int] = mapped_column(sa.BigInteger, unique=True, nullable=False)

@@ -4,7 +4,7 @@ from django.http import Http404
 import typing as t
 import logging
 
-from payment.models import Plugin
+from payment.models import Plugin, User
 
 
 logger = logging.getLogger(__name__)
@@ -57,13 +57,31 @@ class PluginSettings(models.Model):
             current_settings.settings = settings
             current_settings.save()
 
-        # else:
-        #     try:
-        #         cls._create_new_setting(
-        #             project_id=project_id,
-        #             plugin_internal_id=internal_id,
-        #             settings=settings
-        #         )
-        #     except Exception as e:
-        #         logger.warning(e, exc_info=True)
+
+class JournalConfigRequest(models.Model):
+    id = models.BigAutoField(primary_key=True, verbose_name="ID подписки")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="journal_config", verbose_name="Пользователь"
+    )
+    request = models.JSONField(verbose_name="Запрос", null=True)
+    response = models.TextField(verbose_name="Ответ", null=True)
+
+    objects: models.Manager = models.Manager()
+
+    class Meta:
+        db_table = "journal_config"
+        verbose_name = "Журнал запросов к config"
+        verbose_name_plural = "Журналы запросов к config"
+        # managed = False
+
+    def __str__(self):
+        return f"Запрос {self.created_at} от {self.user}"
+
+    @classmethod
+    def add(cls, user: User = None, request: dict = None, response: dict = None) -> None:
+        try:
+            cls.objects.create(user=user, request=request, response=response)
+        except Exception as e:
+            logger.warning(e)
 

@@ -20,8 +20,6 @@ class User(Base):
     last_check_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
     full_name: Mapped[str] = mapped_column(sa.String(255), nullable=True)
     username: Mapped[str] = mapped_column(sa.String(255), nullable=True)
-    phone: Mapped[str] = mapped_column(sa.String(255), nullable=True)
-    email: Mapped[str] = mapped_column(sa.String(255), nullable=True)
     plugin_hash: Mapped[str] = mapped_column(sa.String(255), unique=True)
     bind_hash: Mapped[str] = mapped_column(sa.String(255), unique=True)
     is_sub: Mapped[bool] = mapped_column(sa.Boolean, server_default=sa.false())
@@ -56,6 +54,7 @@ class User(Base):
 
         async with begin_connection() as conn:
             result = await conn.execute(query)
+            await conn.commit()
             return result.inserted_primary_key[0]
 
     @classmethod
@@ -82,6 +81,7 @@ class User(Base):
 
         async with begin_connection() as conn:
             result = await conn.execute(query)
+            await conn.commit()
             return result.inserted_primary_key[0]
 
     @classmethod
@@ -101,12 +101,12 @@ class User(Base):
         """Обновляет запись в таблице users"""
 
         if by_pk:
-            query = sa.update(cls).where(cls.user_id == user_id)
+            query = sa.update(cls).where(cls.id == user_id)
         else:
             query = sa.update(cls).where(cls.user_id == user_id)
 
         if tg_id and by_pk:
-            query = query.values(user_id=tg_id)
+            query = query.values(user_id=tg_id, is_tg_user=True)
 
         if full_name:
             query = query.values(full_name=full_name)
@@ -131,6 +131,7 @@ class User(Base):
 
         async with begin_connection() as conn:
             await conn.execute(query)
+            await conn.commit()
 
     @classmethod
     async def get_by_id(cls, user_id: int) -> t.Optional[t.Self]:

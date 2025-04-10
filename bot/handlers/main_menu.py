@@ -19,11 +19,30 @@ async def com_start(msg: Message, state: FSMContext):
 
     bind_hash = msg.text.split(maxsplit=1)[1] if len(msg.text.split()) > 1 else None
 
+    print(msg.text)
+    print(bind_hash)
+
     if bind_hash:
         user_by_tg = await User.get_by_id(msg.from_user.id)
         user_by_bind = await User.get_by_bind_hash(bind_hash)
 
-        if not user_by_bind and not user_by_tg:
+        print(user_by_tg)
+        print(user_by_bind)
+
+        if user_by_bind and user_by_bind.user_id:
+            pass
+            # await msg.answer("⚠️ Этот код уже привязан к другому аккаунту.")
+
+        elif user_by_bind and user_by_tg:
+            if user_by_bind.id == user_by_tg.id:
+                # ✅ Всё ок, ничего не делаем
+                pass
+            else:
+                # ⚠️ Конфликт: bind уже связан с другим user
+                await msg.answer("⚠️ Этот код уже привязан к другому аккаунту.")
+                # return
+
+        elif not user_by_bind and not user_by_tg:
             # ➕ Создаём нового пользователя по bind_hash
             await User.add_by_bind(
                 bind_hash=bind_hash,
@@ -47,15 +66,7 @@ async def com_start(msg: Message, state: FSMContext):
             await msg.answer("⚠️ Хеш не найден")
             # return
 
-        elif user_by_bind and user_by_tg:
-            if user_by_bind.id == user_by_tg.id:
-                # ✅ Всё ок, ничего не делаем
-                pass
-            else:
-                # ⚠️ Конфликт: bind уже связан с другим user
-                await msg.answer("⚠️ Этот код уже привязан к другому аккаунту.")
-                # return
-
+    await User.add(user_id=msg.from_user.id, full_name=msg.from_user.full_name, username=msg.from_user.username)
     # Проверка подписки
     is_sub = await ut.check_subscribe(msg.from_user.id)
 

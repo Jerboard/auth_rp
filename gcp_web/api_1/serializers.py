@@ -15,10 +15,10 @@ class GetSettingSerializer(serializers.Serializer):
 
 
 class NewPluginSerializer(serializers.Serializer):
-    internal_id = serializers.CharField(max_length=255)
+    pluginId = serializers.CharField(max_length=255)
     name = serializers.CharField(max_length=255)
-    is_active = serializers.BooleanField()
-    base_settings = serializers.JSONField()
+    isActive = serializers.BooleanField()
+    baseSettings = serializers.JSONField()
     tariffs = serializers.ListField(
         child=serializers.DictField(),
         required=False,
@@ -37,7 +37,7 @@ class UpdatePluginSerializer(serializers.Serializer):
 class AddUserSerializer(serializers.Serializer):
     userEmail = serializers.EmailField(max_length=255)
     userHash = serializers.CharField(max_length=255)
-    tg_id = serializers.IntegerField(required=False)
+    tgId = serializers.IntegerField(required=False, default=None)
     plugins = serializers.ListField(
         child=serializers.DictField()
     )

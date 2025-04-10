@@ -24,11 +24,3 @@ class Subscription(Base):
 
     def __repr__(self):
         return f"<{self.user_hash} {self.plugin_internal_id} {self.end_sub_time}>"
-
-    # @classmethod
-    # async def get_sub(cls, session, user_hash: str, plugin_id: int) -> t.Optional["Subscription"]:
-    #     """Получает подписку по user_hash и plugin_id"""
-    #     result = await session.execute(
-    #         sa.select(cls).where(cls.user_hash == user_hash, cls.plugin_id == plugin_id)
-    #     )
-    #     return result.scalars().first()
