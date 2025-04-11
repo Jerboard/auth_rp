@@ -7,7 +7,7 @@ from aiogram.enums.message_entity_type import MessageEntityType
 import utils as ut
 import keyboards as kb
 from data import texts_dict
-from db import User
+from db import User, UserEmail
 from init import dp
 from enums import UserStatusFSM, Key, MenuCommand, CB
 
@@ -60,7 +60,7 @@ async def update_user_data(msg: Message, state: FSMContext):
 
     elif current_state == UserStatusFSM.EMAIL.value:
         if msg.entities and msg.entities[0].type == MessageEntityType.EMAIL.value:
-            await User.update(user_id=msg.from_user.id, email=msg.text)
+            await UserEmail.add(user_id=msg.from_user.id, email=msg.text)
             text = texts_dict.get('send_save_email_msg')
 
         else:

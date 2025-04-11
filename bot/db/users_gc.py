@@ -14,7 +14,7 @@ class UserGetCourse(Base):
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True, autoincrement=True)
     created_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
-    user_id: Mapped[int] = mapped_column(sa.ForeignKey("users.id"))
+    user_id: Mapped[int] = mapped_column(sa.BigInteger())
     gc_id: Mapped[int] = mapped_column(sa.BigInteger, unique=True)
 
-    user = relationship("User", back_populates="gc_ids")
+    # user = relationship("User", back_populates="gc_ids")

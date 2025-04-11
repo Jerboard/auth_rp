@@ -5,7 +5,7 @@ import keyboards as kb
 from init import bot
 from data import texts_dict
 from settings import conf, log_error
-from db import User, Tariff
+from db import User, Tariff, UserEmail
 from .payment_utils import ProdamusPayment
 from enums import UserStatusFSM, Key
 
@@ -68,9 +68,10 @@ async def sent_pay_link_msg(user_id: int, tariff_id: int, duration: int, state: 
     tariff = await Tariff.get_by_id(tariff_id)
     amount = tariff.price * duration
 
-    user: User = await User.get_by_id(user_id)
+    user = await User.get_by_id(user_id)
+    email = await UserEmail.get_one(user_id)
 
-    if not user.email:
+    if not email:
         await send_ask_user_data_msg(
             user_id=user_id,
             current_state=UserStatusFSM.EMAIL.value,
@@ -103,7 +104,7 @@ async def sent_pay_link_msg(user_id: int, tariff_id: int, duration: int, state: 
             tariff_name=tariff.name,
             amount=tariff.price,
         )
-    url = Prodamus.create_payment_link(user_id=user.user_id, email=user.email, phone=user.phone)
+    url = Prodamus.create_payment_link(user_id=user.user_id, email=email.email, phone=user.phone)
 
     text: str = texts_dict.get('sent_pay_link_msg')
     text = text.format(
@@ -142,10 +143,12 @@ async def send_ask_user_data_msg(
 async def send_user_settings_msg(user_id: int):
     user = await User.get_by_id(user_id)
     text = texts_dict.get('send_user_settings_msg')
+    email = await UserEmail.get_one(user_id)
+
     text = text.format(
         full_name=user.full_name,
         phone=user.phone,
-        email=user.email,
+        email=email.email if email else None,
     )
     await bot.send_message(
         chat_id=user_id, text=text, disable_web_page_preview=True, reply_markup=kb.get_edit_user_data_kb()

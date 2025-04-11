@@ -7,6 +7,11 @@ from .base import Base  # Базовый класс моделей SQLAlchemy
 
 class Subscription(Base):
     __tablename__ = "subscriptions"
+    __table_args__ = (
+        sa.Index("ix_subscription_user_hash", "user_hash"),
+        sa.Index("ix_subscription_plugin_internal_id", "plugin_internal_id"),
+        sa.Index("ix_subscription_user_hash_plugin_internal_id", "user_hash", "plugin_internal_id"),
+    )
 
     id: Mapped[int] = mapped_column(sa.BigInteger, primary_key=True, autoincrement=True)
     created_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
@@ -14,7 +19,7 @@ class Subscription(Base):
 
     user_hash: Mapped[str] = mapped_column(sa.String(255), nullable=False)
     plugin_id: Mapped[int] = mapped_column(sa.ForeignKey("plugins.id", ondelete="SET NULL"), nullable=True)
-    plugin: Mapped["Plugin"] = relationship("Plugin", back_populates="sub")
+    # plugin: Mapped["Plugin"] = relationship("Plugin", back_populates="sub")
 
     plugin_internal_id: Mapped[str] = mapped_column(sa.String(255), nullable=False)
     paid_email: Mapped[str] = mapped_column(sa.String(255), nullable=False)

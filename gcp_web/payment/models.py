@@ -42,15 +42,7 @@ class User(models.Model):
 
     @classmethod
     def get_by_bind_hash(cls, bind_hash: str) -> t.Optional[t.Self]:
-        return cls.objects.filter(plugin_hash=bind_hash).first()
-
-    # @classmethod
-    # def get_by_email(cls, email: str) -> t.Optional[t.Self]:
-    #     return cls.objects.filter(email=email).first()
-    #
-    # @classmethod
-    # def get_by_gc(cls, gc_id: int) -> t.Optional[t.Self]:
-    #     return cls.objects.filter(gc_id=gc_id).first()
+        return cls.objects.filter(bind_hash=bind_hash).first()
 
     @classmethod
     def _get_hash(cls) -> str:
@@ -244,6 +236,11 @@ class Subscription(models.Model):
         managed = False
         verbose_name = "Подписка"
         verbose_name_plural = "Подписки"
+        indexes = [
+            models.Index(fields=['user_hash']),
+            models.Index(fields=['plugin_internal_id']),
+            models.Index(fields=['user_hash', 'plugin_internal_id']),
+        ]
 
     def __str__(self):
         return f"{self.user_hash} {self.plugin_internal_id}"

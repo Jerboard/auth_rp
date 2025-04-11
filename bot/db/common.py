@@ -28,7 +28,6 @@ async def get_plugins_with_subscriptions(user_hash: str) -> tuple[PluginSubRow]:
         sa.select(
             Plugin.id.label('plugin_id'),
             Plugin.name,
-            # Plugin.description,
             sub_alias.is_corporate,
             sub_alias.end_sub_time
         )

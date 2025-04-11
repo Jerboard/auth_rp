@@ -16,7 +16,6 @@ class Tariff(Base):
     updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now(), onupdate=sa.func.now())
 
     plugin_id: Mapped[int] = mapped_column(sa.ForeignKey("plugins.id", ondelete="CASCADE"), nullable=False)
-    plugin: Mapped["Plugin"] = relationship("Plugin", back_populates="tariffs")
 
     name: Mapped[str] = mapped_column(sa.String(255), nullable=False)
     price: Mapped[int] = mapped_column(sa.Integer, nullable=False)

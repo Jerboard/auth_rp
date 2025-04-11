@@ -13,21 +13,17 @@ from data import texts_dict
 from enums import CB, MenuCommand
 
 
-@dp.message(CommandStart(deep_link=True))
+# @dp.message(CommandStart(deep_link=True))
+@dp.message(CommandStart())
 async def com_start(msg: Message, state: FSMContext):
     await state.clear()
 
+    print(f'>>>> {msg.text}')
+
     bind_hash = msg.text.split(maxsplit=1)[1] if len(msg.text.split()) > 1 else None
-
-    print(msg.text)
-    print(bind_hash)
-
     if bind_hash:
         user_by_tg = await User.get_by_id(msg.from_user.id)
         user_by_bind = await User.get_by_bind_hash(bind_hash)
-
-        print(user_by_tg)
-        print(user_by_bind)
 
         if user_by_bind and user_by_bind.user_id:
             pass

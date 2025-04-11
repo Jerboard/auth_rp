@@ -17,8 +17,8 @@ fake = Faker()
 
 BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
 # BASE_URL = "http://195.133.73.38/api/v1/"  # Замени на актуальный адрес сервера
-USER_BEARER = '1'
-ADMIN_BEARER = '1'
+USER_BEARER = 'cce1dcdce555082a98274a09d7bd6276e73e96c58faf340838eb3d77a9ff1bfe'
+ADMIN_BEARER = 'e60b2eaf25f957bd409d7a24aca0c060aabbe1dc12dceb8c4dd8e982f71de770'
 
 
 # 1️⃣ Тест для получения настроек плагина (GET-запрос)
@@ -128,12 +128,19 @@ def test_get_config_success_stress():
 
 '''
 📊 Тест завершён
-⏱ Общее время: 0:01:25.022572
+⏱ Общее время: 0:03:03.602263
 📦 Всего запросов: 1000
-✅ Успешных с пользователем: 343
-✅ Успешных без пользователя: 310
-❌ С ошибкой: 347
+✅ Успешных с пользователем: 0
+✅ Успешных без пользователя: 0
+❌ С ошибкой: 1000
+
+⏱ Общее время: 0:02:30.389711
+📦 Всего запросов: 1000
+✅ Успешных с пользователем: 330
+✅ Успешных без пользователя: 312
+❌ С ошибкой: 358
 '''
+
 
 # 2️⃣ Тест для создания нового плагина (POST-запрос)
 def test_new_plugin():
@@ -203,7 +210,8 @@ def test_add_user():
 
 # ✅ Запускаем тесты вручную
 if __name__ == "__main__":
-    test_get_config_success()
-    test_new_plugin()
-    test_update_plugin()
-    test_add_user()
+    test_get_config_success_stress()
+    # test_get_config_success()
+    # test_new_plugin()
+    # test_update_plugin()
+    # test_add_user()

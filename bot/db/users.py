@@ -20,13 +20,14 @@ class User(Base):
     last_check_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=True)
     full_name: Mapped[str] = mapped_column(sa.String(255), nullable=True)
     username: Mapped[str] = mapped_column(sa.String(255), nullable=True)
+    phone: Mapped[str] = mapped_column(sa.String(255), nullable=True)
     plugin_hash: Mapped[str] = mapped_column(sa.String(255), unique=True)
     bind_hash: Mapped[str] = mapped_column(sa.String(255), unique=True)
     is_sub: Mapped[bool] = mapped_column(sa.Boolean, server_default=sa.false())
     is_tg_user: Mapped[bool] = mapped_column(sa.Boolean, server_default=sa.true())
 
-    emails = relationship("UserEmail", back_populates="user")
-    gc_ids = relationship("UserGetCourse", back_populates="user")
+    # emails = relationship("UserEmail", back_populates="user")
+    # gc_ids = relationship("UserGetCourse", back_populates="user")
 
     @staticmethod
     def _get_hash():
@@ -96,7 +97,7 @@ class User(Base):
             is_sub: bool = None,
             plugin_hash: str = None,
             phone: str = None,
-            email: str = None,
+            # email: str = None,
     ) -> None:
         """Обновляет запись в таблице users"""
 
@@ -126,8 +127,8 @@ class User(Base):
         if phone:
             query = query.values(phone=phone)
 
-        if email:
-            query = query.values(email=email)
+        # if email:
+        #     query = query.values(email=email)
 
         async with begin_connection() as conn:
             await conn.execute(query)
