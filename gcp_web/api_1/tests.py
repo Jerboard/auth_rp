@@ -15,16 +15,16 @@ fake = Faker()
 
 # from gcp_web.settings import USER_BEARER, ADMIN_BEARER
 
-BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
-# BASE_URL = "http://195.133.73.38/api/v1/"  # Замени на актуальный адрес сервера
-USER_BEARER = 'cce1dcdce555082a98274a09d7bd6276e73e96c58faf340838eb3d77a9ff1bfe'
-ADMIN_BEARER = 'e60b2eaf25f957bd409d7a24aca0c060aabbe1dc12dceb8c4dd8e982f71de770'
+# BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
+BASE_URL = "http://195.133.73.38/api/v1/"  # Замени на актуальный адрес сервера
+USER_BEARER = '1'
+ADMIN_BEARER = '1'
 
 
 # 1️⃣ Тест для получения настроек плагина (GET-запрос)
 # @pytest.mark.django_db
 def test_get_config_success():
-    headers = {"Authorization": f"Bearer {ADMIN_BEARER}"}
+    headers = {"Authorization": f"Bearer {USER_BEARER}"}
     url = BASE_URL + 'get-config/'
 
     params = {
@@ -66,7 +66,7 @@ def load_or_generate_emails():
 
 def test_get_config_success_stress():
     email_pool = load_or_generate_emails()
-    headers = {"Authorization": f"Bearer {ADMIN_BEARER}"}
+    headers = {"Authorization": f"Bearer {USER_BEARER}"}
     url = BASE_URL + 'get-config/'
 
     total_requests = 1000
