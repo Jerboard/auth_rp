@@ -15,7 +15,7 @@ class PluginSettings(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     project_id = models.BigIntegerField(verbose_name="ID проекта")
-    plugin_internal_id = models.CharField(max_length=255, verbose_name="Внешний ID плагина")
+    plugin_internal_id = models.BigIntegerField(verbose_name="Внешний ID плагина")
     settings = models.TextField(verbose_name="Настройки")
 
     objects: models.Manager = models.Manager()

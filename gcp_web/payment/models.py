@@ -224,7 +224,7 @@ class Subscription(models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     user_hash = models.CharField(max_length=255, verbose_name="Хеш пользователя", )
     plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
-    plugin_internal_id = models.CharField(max_length=255, verbose_name="Плагин")
+    plugin_internal_id = models.BigIntegerField(verbose_name="Плагин")
     paid_email = models.EmailField(verbose_name="Почта оплаты")
     is_corporate = models.BooleanField(default=False, verbose_name="Корпоративный")
     end_sub_time = models.DateTimeField(verbose_name="Конец подписки")

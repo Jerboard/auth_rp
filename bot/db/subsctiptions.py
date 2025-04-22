@@ -21,7 +21,7 @@ class Subscription(Base):
     plugin_id: Mapped[int] = mapped_column(sa.ForeignKey("plugins.id", ondelete="SET NULL"), nullable=True)
     # plugin: Mapped["Plugin"] = relationship("Plugin", back_populates="sub")
 
-    plugin_internal_id: Mapped[str] = mapped_column(sa.String(255), nullable=False)
+    plugin_internal_id: Mapped[str] = mapped_column(sa.BigInteger(), nullable=False)
     paid_email: Mapped[str] = mapped_column(sa.String(255), nullable=False)
     is_corporate: Mapped[bool] = mapped_column(sa.Boolean, default=False)
     end_sub_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=False)

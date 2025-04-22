@@ -15,10 +15,10 @@ fake = Faker()
 
 # from gcp_web.settings import USER_BEARER, ADMIN_BEARER
 
-# BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
-BASE_URL = "http://195.133.73.38/api/v1/"  # Замени на актуальный адрес сервера
-USER_BEARER = '1'
-ADMIN_BEARER = '1'
+BASE_URL = "http://127.0.0.1:8000/api/v1/"  # Замени на актуальный адрес сервера
+# BASE_URL = "http://195.133.73.38/api/v1/"  # Замени на актуальный адрес сервера
+USER_BEARER = 'cce1dcdce555082a98274a09d7bd6276e73e96c58faf340838eb3d77a9ff1bfe'
+ADMIN_BEARER = 'e60b2eaf25f957bd409d7a24aca0c060aabbe1dc12dceb8c4dd8e982f71de770'
 
 
 # 1️⃣ Тест для получения настроек плагина (GET-запрос)
@@ -171,7 +171,8 @@ def test_update_plugin():
 
     data = {
         "projectId": fake.random_int(1, 1000),
-        "pluginId": fake.random_int(1, 1),
+        # "pluginId": fake.random_int(1, 1),
+        "pluginId": 123,
         # "user_hash": "f577gffe3dd",
         "settings": fake.json()
     }
@@ -191,22 +192,45 @@ def test_add_user():
         # "tgId": fake.random_int(10000000, 99999999999),
         "plugins": [
             {
-                "pluginId": 17557795,
+                "pluginId": 63733351,
                 "endDate": fake.date_time_between_dates(datetime_start=datetime.now()).strftime("%Y-%m-%dT%H:%M:%SZ")
             },
             {
-                "pluginId": 84295529,
+                "pluginId": 123,
                 "endDate": fake.date_time_between_dates(datetime_start=datetime.now()).strftime("%Y-%m-%dT%H:%M:%SZ")
 
             },
 
         ]
     }
+
+    # data = {
+    #     "userEmail": 'test@test.ru',
+    #     "userHash": '545454fgfffgfg',
+    #     # "tgId": fake.random_int(10000000, 99999999999),
+    #     "plugins": [
+    #         {
+    #             # "pluginId": 65657575,
+    #             "pluginId": 63733351,
+    #             "endDate": '2025-04-25T14:30:00Z'
+    #         },
+    #     ]
+    # }
     response = requests.post(f"{BASE_URL}add-user/", json=data, headers=headers)
 
     assert response.status_code == 201, f"Ошибка: {response.text}"
     print("✅ test_add_user: OK", response.json())
 
+
+'''
+  ADD_USER: {
+    DATA: {
+      userEmail: 'test@test.ru',
+      userHash: '545454fngfgfg',
+      plugins: [{ plugin_id: '65657575', end_date: '2025-04-25T14:30:00Z' }],
+    },
+    URL: 'http://195.133.73.38/api/v1/add-user/',
+'''
 
 # ✅ Запускаем тесты вручную
 if __name__ == "__main__":

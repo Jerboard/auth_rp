@@ -208,7 +208,7 @@ class UpdatePluginView(APIView):
             settings = serializer.validated_data["settings"]
 
             # проверяем есть ли плагин
-            plugin = Plugin.get_by_internal_id(plugin_data['internal_id'])
+            plugin = Plugin.get_by_internal_id(internal_id)
             if not plugin:
                 return Response({
                     'message': 'Ошибка в данных',
@@ -257,7 +257,7 @@ class AddUserView(APIView):
 
                         plugin = Plugin.get_by_internal_id(plugin_internal_id)
                         if not plugin:
-                            raise NotFound(detail=f"Плагин с таким ID {plugin_internal_id} не найден")
+                            raise NotFound(detail=f"Плагин с ID {plugin_internal_id} не найден")
 
                         Subscription.add_sub_api(
                             user_hash=user_hash,
