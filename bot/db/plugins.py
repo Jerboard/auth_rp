@@ -12,7 +12,7 @@ class Plugin(Base):
     __tablename__ = "plugins"
 
     id: Mapped[int] = mapped_column(sa.BigInteger, primary_key=True, autoincrement=True)
-    internal_id: Mapped[int] = mapped_column(sa.String(255), unique=True, nullable=False)
+    internal_id: Mapped[int] = mapped_column(sa.BigInteger, unique=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now())
     updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now(), onupdate=sa.func.now())
     name: Mapped[str] = mapped_column(sa.String(255), nullable=False)

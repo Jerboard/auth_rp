@@ -2,6 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from django.utils.dateparse import parse_datetime
 from django.db import transaction
 from django.db.utils import IntegrityError
@@ -251,14 +252,20 @@ class AddUserView(APIView):
                     UserEmail.add(user, email)
 
                     for new_plugin in user_plugins:
-                        plugin = Plugin.get_by_internal_id(new_plugin['pluginId'])
+                        plugin_internal_id = int(new_plugin['pluginId'])
+                        end_sub = parse_datetime(new_plugin['endDate'])
+
+                        plugin = Plugin.get_by_internal_id(plugin_internal_id)
+                        if not plugin:
+                            raise NotFound(detail=f"Плагин с таким ID {plugin_internal_id} не найден")
+
                         Subscription.add_sub_api(
                             user_hash=user_hash,
                             email=email,
                             plugin_id=plugin.id,
                             plugin_internal_id=plugin.internal_id,
                             is_corporate=False,
-                            end_sub_time=parse_datetime(new_plugin['endDate'])
+                            end_sub_time=end_sub
                         )
 
                 return Response({"message": "Пользователь успешно добавлен"}, status=status.HTTP_201_CREATED)
