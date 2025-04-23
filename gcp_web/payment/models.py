@@ -190,7 +190,7 @@ class Tariff(models.Model):
 # платежи
 class Payment(models.Model):
     # id = models.BigAutoField(primary_key=True, verbose_name="ID оплаты")
-    id = models.IntegerField(verbose_name="ID Продамус", primary_key=True)
+    id = models.IntegerField(verbose_name="ID", primary_key=True)
     order_num = models.CharField(max_length=255, verbose_name="Ордер")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")

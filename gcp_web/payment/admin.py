@@ -67,7 +67,7 @@ class PaymentAdmin(ModelAdmin):
     list_display = ("user", "plugin", "tariff", "is_corporate", "price")
     list_filter = ("is_corporate",)
     search_fields = ("user", 'id', 'order_num')
-    readonly_fields = ("created_at", "updated_at", "user", "plugin", "tariff", "is_corporate", "price", 'order_num')
+    readonly_fields = ("created_at", "updated_at", "user", "plugin", "tariff", "is_corporate", "price", 'order_num', 'duration', 'id')
     ordering = ("-created_at",)
 
 
