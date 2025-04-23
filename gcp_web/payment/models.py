@@ -223,6 +223,7 @@ class Subscription(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     user_hash = models.CharField(max_length=255, verbose_name="Хеш пользователя", )
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Пользователь")
     plugin = models.ForeignKey(Plugin, on_delete=models.SET_NULL, null=True, related_name="sub", verbose_name="Плагин")
     plugin_internal_id = models.BigIntegerField(verbose_name="Плагин")
     paid_email = models.EmailField(verbose_name="Почта оплаты")
@@ -262,6 +263,7 @@ class Subscription(models.Model):
     def add_sub_api(
             cls,
             user_hash: str,
+            user: User,
             email: str,
             plugin_id: int,
             plugin_internal_id: str,
@@ -276,6 +278,7 @@ class Subscription(models.Model):
         else:
             sub = cls.objects.create(
                 user_hash=user_hash,
+                user=user,
                 plugin_id=plugin_id,
                 plugin_internal_id=plugin_internal_id,
                 is_corporate=is_corporate,

@@ -41,9 +41,6 @@ def check_token(request: Request, is_admin: bool = False):
     return incoming_token == valid_token
 
 
-
-
-
 # GET /get-config?projectId=Number&projectDomains=Array&userId=Number&userEmail=String&bindHash=String
 # 1️⃣ Получение настроек
 class GetSettingView(APIView):

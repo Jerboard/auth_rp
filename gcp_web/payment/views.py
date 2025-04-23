@@ -77,6 +77,7 @@ class PaymentView(APIView):
                     subscription = Subscription.objects.create(
                         user_hash=user.plugin_hash,
                         plugin_internal_id=tariff.plugin.internal_id,
+                        plugin=tariff.plugin,
                         is_corporate=tariff.is_corporate,
                         end_sub_time=end_subscribe_time,
                         paid_email=email

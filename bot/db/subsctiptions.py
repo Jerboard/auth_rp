@@ -18,6 +18,7 @@ class Subscription(Base):
     updated_at: Mapped[datetime] = mapped_column(sa.DateTime(), server_default=sa.func.now(), onupdate=sa.func.now())
 
     user_hash: Mapped[str] = mapped_column(sa.String(255), nullable=False)
+    user_id: Mapped[str] = mapped_column(sa.Integer(), nullable=False)
     plugin_id: Mapped[int] = mapped_column(sa.ForeignKey("plugins.id", ondelete="SET NULL"), nullable=True)
     # plugin: Mapped["Plugin"] = relationship("Plugin", back_populates="sub")
 
@@ -25,7 +26,6 @@ class Subscription(Base):
     paid_email: Mapped[str] = mapped_column(sa.String(255), nullable=False)
     is_corporate: Mapped[bool] = mapped_column(sa.Boolean, default=False)
     end_sub_time: Mapped[datetime] = mapped_column(sa.DateTime(), nullable=False)
-
 
     def __repr__(self):
         return f"<{self.user_hash} {self.plugin_internal_id} {self.end_sub_time}>"

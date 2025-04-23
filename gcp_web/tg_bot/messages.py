@@ -5,7 +5,7 @@ from datetime import datetime
 from django.utils.timezone import localtime, make_aware
 
 from gcp_web import settings
-from payment.models import Tariff, User, Payment
+from payment.models import Tariff, User, Payment, UserEmail
 from .init import bot
 from .text import texts_dict
 from .payment_utils import ProdamusPayment
@@ -72,6 +72,7 @@ def send_notice_tg(user_id: int, text_key: str, payment_id: int) -> None:
         tariff: Tariff = payment.tariff
 
         user = User.get_by_id(user_id)
+        email = UserEmail.get_emil(user)
 
         if tariff:
             Prodamus = ProdamusPayment(
@@ -86,7 +87,7 @@ def send_notice_tg(user_id: int, text_key: str, payment_id: int) -> None:
                 amount=tariff.price,
             )
 
-            url = Prodamus.create_payment_link(user_id=user_id, phone=user.phone, email=user.email)
+            url = Prodamus.create_payment_link(user_id=user_id, phone=user.phone, email=email)
 
             kb = InlineKeyboardMarkup(row_width=1)
             kb.add(InlineKeyboardButton(text='Перейти к оплате', url=url))

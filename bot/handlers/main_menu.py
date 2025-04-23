@@ -18,8 +18,6 @@ from enums import CB, MenuCommand
 async def com_start(msg: Message, state: FSMContext):
     await state.clear()
 
-    print(f'>>>> {msg.text}')
-
     bind_hash = msg.text.split(maxsplit=1)[1] if len(msg.text.split()) > 1 else None
     if bind_hash:
         user_by_tg = await User.get_by_id(msg.from_user.id)

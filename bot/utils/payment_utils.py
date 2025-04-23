@@ -1,5 +1,6 @@
 import hashlib
 import logging
+import requests
 import urllib  # добавил
 import json  # добавил
 import hmac  # добавил
@@ -68,7 +69,8 @@ class ProdamusPayment:
         data = {
             'order_id': order_id,
             'customer_extra': f'{self.tariff_name} на {self.duration} мес.',
-            'do': 'pay',
+            # 'do': 'pay',
+            'do': 'link',
             'sys': 'niktarion',
             'customer_phone': phone,
             'customer_email': email,
@@ -121,7 +123,11 @@ class ProdamusPayment:
             # Генерация URL
             url = self._generate_url(data)
 
-            return url
+            response = requests.get(url)
+            # print(response.status_code)
+            # print(response.text)
+
+            return response.text
 
         except Exception as e:
             logger.warning(e)
