@@ -32,7 +32,7 @@ class UserAdmin(ModelAdmin):
     list_display = ("user_id", "full_name", "username", "is_sub", "bind_hash", "last_visit")
     list_filter = ("is_sub", "is_tg_user")
     search_fields = ("user_id", "full_name", "username", "bind_hash")
-    readonly_fields = ("first_visit", "last_visit", "last_check_time")
+    readonly_fields = ("first_visit", "last_visit", "last_check_time", "is_sub", "is_tg_user")
     ordering = ("-last_visit",)
     inlines = [UserEmailInline, UserGCInline, SubscriptionInline]
 
@@ -47,7 +47,7 @@ class TariffAdmin(ModelAdmin):
 
 class TariffInline(TabularInline):  # 👈 Инлайн-редактирование тарифов внутри плагинов
     model = Tariff
-    extra = 1  # Количество пустых форм для добавления новых тарифов
+    extra = 0  # Количество пустых форм для добавления новых тарифов
     fields = ("name", "price", "is_corporate", "is_active")
     show_change_link = True
 
