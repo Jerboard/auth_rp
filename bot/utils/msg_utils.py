@@ -32,6 +32,7 @@ async def sent_main_msg(user_id: int, msg_id: int = None) -> None:
         plugin_hash = user.plugin_hash
 
     text: str = texts_dict.get('sent_main_msg')
+    text = text.format(plugin_hash=user.plugin_hash)
 
     if msg_id:
         await bot.edit_message_text(
