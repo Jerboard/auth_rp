@@ -14,13 +14,9 @@ class Config:
         prodamus_notice_url = os.getenv('PRODAMUS_NOTICE_URL')
         return_url = os.getenv('BOT_LINK_TEST')
     else:
-        token = os.getenv("TEST_TOKEN")
-        channel_id = int(os.getenv('CHANNEL_ID_TEST'))
-        channel_link = os.getenv('CHANNEL_LINK_TEST')
-        # token = os.getenv("TOKEN")
-        # channel_id = int(os.getenv('CHANNEL_ID'))
-        # channel_link = os.getenv('CHANNEL_LINK')
-        # prodamus_notice_url = os.getenv('PRODAMUS_NOTICE_URL')
+        token = os.getenv("TOKEN")
+        channel_id = int(os.getenv('CHANNEL_ID'))
+        channel_link = os.getenv('CHANNEL_LINK')
         prodamus_notice_url = 'http://195.133.73.38/payment/'
         return_url = os.getenv('BOT_LINK')
 
